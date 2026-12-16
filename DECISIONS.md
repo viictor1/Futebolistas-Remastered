@@ -153,6 +153,24 @@ dúvida, a regra foi escolher a opção mais restritiva e mais simples.
   algum teste falha.
 - **Node 24 no CI**, a versão LTS usada pela Vercel. O `engines` aceita Node 22 ou superior.
 
+## Proteção do repositório no GitHub
+
+- **Configuração por script versionado** (`scripts/github/protect-repo.sh`), idempotente, para
+  poder refazer ou conferir a proteção depois.
+- **Ruleset "Proteger main" sem exigir pull request**, porque os commits vão direto para a main.
+  Bloqueia force push e exclusão da branch.
+- **O ruleset exige que os checks do CI e do Gitleaks passem.** No GitHub, essa regra vale também
+  para push direto: o commit precisa ter passado nos checks em outra branch antes de a main
+  aceitá-lo. Por isso o CI também roda em `ci/**`, e o fluxo de envio passa a ser:
+  `git push origin HEAD:ci/<nome>`, esperar o CI ficar verde e então `git push origin main`.
+  Sem isso, um commit com testes quebrados chegaria à main.
+- **O teste do ruleset usa uma branch temporária `teste-ruleset/<timestamp>`**, incluída na
+  regra só durante o teste e com dois commits que já passaram no CI. Assim só a regra de force
+  push pode explicar a recusa. Depois a branch sai da regra e é apagada (a regra também bloqueia
+  exclusão).
+- **`gh` instalado em `~/.local/bin`** a partir da release oficial, com checksum conferido, sem
+  `sudo`. Login pelo navegador (device flow), com o token no chaveiro do sistema.
+
 ## Backup
 
 - **Criptografia com age e chave pública no GitHub.** O Actions só consegue criptografar, nunca
