@@ -158,17 +158,6 @@ export default function HistoriaPage() {
           2005, p. 150).
         </blockquote>
 
-        <h2 className="text-center text-lg font-bold tracking-wide">FUTEBOLISTAS</h2>
-
-        <div className="flex flex-col gap-1 pt-2 text-sm">
-          <p className="font-semibold">Os criadores do Futebolistas:</p>
-          <p>Ana Julia Sanches — Redatora</p>
-          <p>Maria Luísa Garcia — Frontend</p>
-          <p>Victor Henrique Gasparoto — Backend</p>
-          <p className="pt-2 font-semibold">Orientadores:</p>
-          <p>Luciana Mayla de Aquino Franca</p>
-          <p>Luís Henrique Pupo Maron</p>
-        </div>
       </article>
     </div>
   );
