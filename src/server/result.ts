@@ -33,7 +33,9 @@ export const PG_FOREIGN_KEY_VIOLATION = "23503";
 
 export type ServiceFailure = Extract<ServiceResult<never>, { ok: false }>;
 
-/** Conflito ligado a um campo do formulário, como slug repetido. */
-export function fieldConflict(field: string, message: string): ServiceFailure {
-  return { ok: false, code: "CONFLICT", error: "Confira os campos destacados.", fieldErrors: { [field]: [message] } };
+/** Erro ligado a um campo do formulário, como slug repetido ou seção inexistente. */
+export function fieldFailure(code: ErrorCode, field: string, message: string): ServiceFailure {
+  return { ok: false, code, error: "Confira os campos destacados.", fieldErrors: { [field]: [message] } };
 }
+
+export const fieldConflict = (field: string, message: string) => fieldFailure("CONFLICT", field, message);
