@@ -53,3 +53,19 @@ dúvida, a regra foi escolher a opção mais restritiva e mais simples.
   com o usuário.
 - **Status da matéria em português** (`rascunho`, `publicada`), como pedido. Nomes de tabelas e
   colunas em inglês, como o resto do código.
+
+## Ambiente do Claude Code
+
+- **Hooks em Node (`.claude/hooks/*.mjs`), não em shell com `jq`.** Node já é requisito do
+  projeto, enquanto o `jq` não vem instalado em todas as máquinas, e o parsing de JSON fica mais
+  confiável.
+- **Os hooks chamam os binários de `node_modules/.bin` direto**, sem passar pelo `pnpm`. Em algumas
+  instalações o `pnpm` é um shim que não pode ser executado sem shell.
+- **O bloqueio de segredos cobre os arquivos `.env` e variantes (exceto `.env.example`), `.envrc`,
+  chaves privadas (`.pem`, `.key`, `id_rsa`...), `.npmrc`, `.netrc` e `.vercel/`**, tanto pelo
+  caminho do arquivo quanto por menções em comandos de shell, incluindo globs. O preço é algum
+  falso positivo, como um comando cujo texto apenas cita esses nomes; nesse caso use as
+  ferramentas de arquivo.
+- **O typecheck pós-edição é do projeto inteiro** (incremental), porque mudar um arquivo pode
+  quebrar tipos em outro. Durante a fase vermelha do TDD ele acusa os testes que ainda não têm
+  implementação, o que é esperado.
