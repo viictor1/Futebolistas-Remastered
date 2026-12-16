@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { generateSessionToken } from "@/server/auth/token";
+
 import { ADMIN, loginAsAdmin } from "./fixtures";
 
 test("o painel exige login", async ({ page }) => {
@@ -17,6 +19,23 @@ test("senha errada mostra mensagem genérica", async ({ page }) => {
   await expect(
     page.getByRole("alert").filter({ hasText: "E-mail ou senha incorretos." }),
   ).toBeVisible();
+  await expect(page).toHaveURL(/\/admin\/login$/);
+});
+
+test("cookie com token bem formado mas forjado não dá acesso ao painel", async ({ page, context }) => {
+  await context.addCookies([
+    {
+      name: "__Host-sessao",
+      value: generateSessionToken(),
+      domain: "localhost",
+      path: "/",
+      httpOnly: true,
+      secure: true,
+      sameSite: "Lax",
+    },
+  ]);
+
+  await page.goto("/admin");
   await expect(page).toHaveURL(/\/admin\/login$/);
 });
 
