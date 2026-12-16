@@ -30,3 +30,26 @@ dúvida, a regra foi escolher a opção mais restritiva e mais simples.
   `pnpm build` não precisar do banco. A mensagem de erro cita só os nomes das variáveis.
   Em produção a validação exige `APP_URL` com https e `STORAGE_DRIVER=blob`. A variável
   `ALLOW_INSECURE_LOCALHOST=1` libera http apenas para `localhost`, para os testes end-to-end.
+
+## Banco de dados
+
+- **Driver `postgres` (postgres.js) com Drizzle**, o mesmo para o Neon e para o Postgres local.
+  O Neon aceita conexões TCP comuns, então não precisamos de um driver diferente entre
+  desenvolvimento, testes e produção. Em produção use a URL *pooled* do Neon; por isso
+  `prepare: false` (o PgBouncer em modo transação não aceita prepared statements nomeados).
+- **Migrations versionadas em `drizzle/`**, geradas por `pnpm db:generate` e aplicadas por
+  `pnpm db:migrate`. Os testes de integração recriam o schema do zero e aplicam todas as
+  migrations a cada execução, então uma migration quebrada derruba os testes.
+- **Ids UUID aleatórios** em vez de inteiros sequenciais, para não revelar quantas matérias
+  existem nem permitir enumeração de ids no painel.
+- **Regras repetidas no banco como `CHECK`**: formato do slug, e-mail em minúsculas, matéria
+  publicada precisa de data e id de sessão precisa ser um hash SHA-256 em hexadecimal. A
+  validação principal é feita com Zod, mas o banco recusa dados inválidos mesmo se algum
+  caminho esquecer de validar. A última regra também impede gravar o token puro por engano.
+- **Papel do usuário como enum com um único valor (`admin`).** Na segunda fase basta um
+  `ALTER TYPE ... ADD VALUE` para incluir leitores, e o painel já confere o papel.
+- **Seção com `ON DELETE RESTRICT`.** Excluir uma seção que ainda tem matérias falha, em vez de
+  apagar matérias em cascata. A autora também é `RESTRICT`. Sessões são apagadas em cascata
+  com o usuário.
+- **Status da matéria em português** (`rascunho`, `publicada`), como pedido. Nomes de tabelas e
+  colunas em inglês, como o resto do código.
