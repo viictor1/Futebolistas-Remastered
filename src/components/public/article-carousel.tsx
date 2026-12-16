@@ -39,7 +39,7 @@ export function ArticleCarousel({ children }: { children: ReactNode }) {
         type="button"
         onClick={() => scrollBy(1)}
         aria-label="Próximas matérias"
-        className="absolute right-0 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/70 p-2 text-white sm:block"
+        className="absolute right-0 top-1/2 hidden translate-x-1/2 -translate-y-1/2 rounded-full bg-black/70 p-2 text-white sm:block"
       >
         ›
       </button>
