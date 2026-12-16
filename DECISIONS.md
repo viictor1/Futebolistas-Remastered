@@ -96,6 +96,28 @@ dúvida, a regra foi escolher a opção mais restritiva e mais simples.
 - **Testes de Server Actions simulam só `next/headers` e `next/cache`** (o contexto da
   requisição do Next). O banco é o Postgres de teste de verdade.
 
+## Verificação de segredos e CI
+
+- **Gitleaks pelo Docker quando não há binário local**, com a imagem oficial fixada por digest
+  (`v8.30.1`). Não exige instalar nada além do Docker, que já é necessário para o banco local.
+  O container roda com o usuário do host, sem rede (`--network none`) e com o repositório
+  montado só para leitura.
+- **Pre-commit falha fechado.** Se não houver Gitleaks nem Docker, o commit é bloqueado com uma
+  mensagem explicando como resolver.
+- **Lefthook instalado pelo script `prepare`**, e não pelo script de pós-instalação do pacote,
+  que fica bloqueado como os demais (`allowBuilds`).
+- **O teste do pre-commit usou uma chave AWS falsa no formato real.** A chave de exemplo da
+  documentação da AWS (`AKIAIOSFODNN7EXAMPLE`) está na allowlist padrão do Gitleaks e não seria
+  bloqueada. Isso foi confirmado no teste, e o commit de teste foi desfeito localmente antes de
+  qualquer envio.
+- **Actions fixadas pelo SHA do commit** (com a versão em comentário), permissões só de leitura
+  e `persist-credentials: false` no checkout. O Dependabot atualiza os SHAs.
+- **CI em três jobs paralelos** (checks, integração, e2e), cada um com seu Postgres como service
+  container. Os bancos são criados pelo `POSTGRES_DB` do container, sem script de inicialização.
+- **No CI, o Playwright gera também o relatório HTML**, enviado como artefato (14 dias) só quando
+  algum teste falha.
+- **Node 24 no CI**, a versão LTS usada pela Vercel. O `engines` aceita Node 22 ou superior.
+
 ## Ambiente do Claude Code
 
 - **Hooks em Node (`.claude/hooks/*.mjs`), não em shell com `jq`.** Node já é requisito do
