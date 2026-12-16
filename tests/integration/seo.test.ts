@@ -8,7 +8,7 @@ import { createArticle, createUser } from "../support/factories";
 const BASE = "http://localhost:3000";
 
 describe("sitemap.xml", () => {
-  it("lista home e só as matérias publicadas", async () => {
+  it("lista home, história e só as matérias publicadas", async () => {
     const author = await createUser();
     const base = { authorId: author.id };
     await createArticle({ ...base, slug: "publicada", status: "publicada" });
@@ -16,7 +16,7 @@ describe("sitemap.xml", () => {
     await createArticle({ ...base, slug: "agendada", status: "publicada", publishedAt: new Date(Date.now() + 3_600_000) });
 
     const urls = (await sitemap()).map((entry) => entry.url);
-    expect(urls).toEqual([BASE, `${BASE}/materias/publicada`]);
+    expect(urls).toEqual([BASE, `${BASE}/historia`, `${BASE}/materias/publicada`]);
   });
 });
 

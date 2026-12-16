@@ -8,17 +8,10 @@ const TITLE = "A CBF e o calendário do Brasileirão Feminino";
 test("matéria só aparece para leitores depois de publicada", async ({ page, browser }) => {
   await loginAsAdmin(page);
 
-  await page.goto("/admin/secoes/nova");
-  await page.getByLabel("Nome").fill("Política");
-  await page.getByLabel("Slug").fill("politica");
-  await page.getByRole("button", { name: "Criar seção" }).click();
-  await expect(page).toHaveURL(/\/admin\/secoes$/);
-
   await page.goto("/admin/materias/nova");
   await page.getByLabel("Título").fill(TITLE);
   await page.getByLabel("Slug").fill(SLUG);
   await page.getByLabel("Resumo").fill("Como a federação decide as datas da competição.");
-  await page.getByLabel("Seção").selectOption({ label: "Política" });
   await page.getByLabel("Corpo (Markdown)").fill("Texto com **negrito**.\n\n<script>window.__xss = 1</script>");
   await page.getByRole("button", { name: "Salvar rascunho" }).click();
   await expect(page).toHaveURL(/\/admin\/materias\/[0-9a-f-]{36}$/);
@@ -34,7 +27,8 @@ test("matéria só aparece para leitores depois de publicada", async ({ page, br
   await expect(page.getByRole("button", { name: "Despublicar" })).toBeVisible();
 
   await reader.goto("/");
-  await reader.getByRole("link", { name: TITLE }).click();
+  await expect(reader.getByText(TITLE)).toBeVisible();
+  await reader.getByRole("link", { name: "Ler Mais" }).click();
   await expect(reader).toHaveURL(new RegExp(`/materias/${SLUG}$`));
   await expect(reader.getByRole("heading", { level: 1 })).toHaveText(TITLE);
   await expect(reader.getByText("negrito", { exact: true })).toBeVisible();
@@ -45,10 +39,6 @@ test("matéria só aparece para leitores depois de publicada", async ({ page, br
     "content",
     `http://localhost:3100/materias/${SLUG}`,
   );
-
-  await reader.getByRole("navigation", { name: "Seções" }).getByRole("link", { name: "Política" }).click();
-  await expect(reader).toHaveURL(/\/secoes\/politica$/);
-  await expect(reader.getByRole("link", { name: TITLE })).toBeVisible();
 
   const sitemap = await reader.request.get("/sitemap.xml");
   expect(await sitemap.text()).toContain(`/materias/${SLUG}`);

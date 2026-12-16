@@ -11,6 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const articles = await listPublishedForSitemap();
   return [
     { url: base, changeFrequency: "hourly", priority: 1 },
+    { url: `${base}/historia`, changeFrequency: "yearly" },
     ...articles.map((article) => ({ url: `${base}/materias/${article.slug}`, lastModified: article.updatedAt })),
   ];
 }
