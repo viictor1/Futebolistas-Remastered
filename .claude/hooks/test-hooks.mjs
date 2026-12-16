@@ -53,44 +53,39 @@ for (const [tool_name, tool_input, shouldDeny] of guardCases) {
   check(`segredos: ${tool_name} ${JSON.stringify(tool_input)} -> ${shouldDeny ? "bloqueia" : "permite"}`, denied === shouldDeny);
 }
 
-// --- PostToolUse: ESLint + typecheck --------------------------------------------------
+// --- PreToolUse (git commit): ESLint + typecheck ---------------------------------------
+const COMMIT = { tool_name: "Bash", tool_input: { command: 'git add -A && git commit -m "x"' } };
+const blocked = (out) => out.includes('"permissionDecision":"deny"');
 const probe = path.join(projectDir, "src", "__hook_probe__.ts");
 try {
   writeFileSync(probe, "export function probe(): number {\n  const unused = 1;\n  return \"texto\";\n}\n");
-  let result = runHook("post-edit-check.mjs", { tool_name: "Write", tool_input: { file_path: probe } });
-  check("pós-edição: arquivo com erro de lint e de tipo é devolvido", result.out.includes('"decision":"block"'));
-  check("pós-edição: cita o ESLint", result.out.includes("ESLint falhou"));
-  check("pós-edição: cita o typecheck", result.out.includes("Typecheck falhou"));
+  let result = runHook("pre-commit-check.mjs", COMMIT);
+  check("pré-commit: arquivo com erro de lint e de tipo bloqueia o commit", blocked(result.out));
+  check("pré-commit: cita o ESLint", result.out.includes("ESLint falhou"));
+  check("pré-commit: cita o typecheck", result.out.includes("Typecheck falhou"));
+
+  result = runHook("pre-commit-check.mjs", { tool_name: "Bash", tool_input: { command: "git status" } });
+  check("pré-commit: ignora comandos que não são git commit", result.out === "");
+
+  result = runHook("pre-commit-check.mjs", { tool_name: "Edit", tool_input: { file_path: probe } });
+  check("pré-commit: não roda depois de editar arquivo", result.out === "");
 
   writeFileSync(probe, "export function probe(): number {\n  return 1;\n}\n");
-  result = runHook("post-edit-check.mjs", { tool_name: "Write", tool_input: { file_path: probe } });
+  result = runHook("pre-commit-check.mjs", COMMIT);
   // O typecheck é do projeto inteiro: o arquivo correto não pode gerar erro de lint nem de tipo.
   check(
-    "pós-edição: arquivo correto não gera erro próprio",
+    "pré-commit: arquivo correto não gera erro próprio",
     !result.out.includes("ESLint falhou") && !result.out.includes("__hook_probe__"),
   );
 
   // Muitos erros de tipo: a saída devolvida fica curta (só os primeiros erros e a contagem).
   const manyErrors = Array.from({ length: 30 }, (_, i) => `export const e${i}: number = "x";`).join("\n");
   writeFileSync(probe, `${manyErrors}\n`);
-  result = runHook("post-edit-check.mjs", { tool_name: "Write", tool_input: { file_path: probe } });
-  check("pós-edição: com muitos erros, devolve no máximo 10", (result.out.match(/error TS/g) ?? []).length <= 10);
-  check("pós-edição: com muitos erros, informa quantos ficaram de fora", /mais \d+ erro/.test(result.out));
-
-  result = runHook("post-edit-check.mjs", { tool_name: "Write", tool_input: { file_path: "README.md" } });
-  check("pós-edição: ignora arquivos que não são .ts/.tsx", result.out === "");
+  result = runHook("pre-commit-check.mjs", COMMIT);
+  check("pré-commit: com muitos erros, devolve no máximo 10", (result.out.match(/error TS/g) ?? []).length <= 10);
+  check("pré-commit: com muitos erros, informa quantos ficaram de fora", /mais \d+ erro/.test(result.out));
 } finally {
   rmSync(probe, { force: true });
-}
-
-// Fase vermelha do TDD: teste novo importa código que ainda não existe. Não roda o typecheck.
-const redTest = path.join(projectDir, "src", "__hook_probe_red__.test.ts");
-try {
-  writeFileSync(redTest, 'import { expect, it } from "vitest";\n\nexport const n: number = "x";\n\nit("x", () => {\n  expect(n).toBe(1);\n});\n');
-  const result = runHook("post-edit-check.mjs", { tool_name: "Write", tool_input: { file_path: redTest } });
-  check("pós-edição: em arquivo de teste, não roda o typecheck", !result.out.includes("Typecheck falhou"));
-} finally {
-  rmSync(redTest, { force: true });
 }
 
 // --- Stop: testes unitários -----------------------------------------------------------

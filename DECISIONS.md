@@ -245,6 +245,14 @@ dúvida, a regra foi escolher a opção mais restritiva e mais simples.
   caminho do arquivo quanto por menções em comandos de shell, incluindo globs. O preço é algum
   falso positivo, como um comando cujo texto apenas cita esses nomes; nesse caso use as
   ferramentas de arquivo.
-- **O typecheck pós-edição é do projeto inteiro** (incremental), porque mudar um arquivo pode
-  quebrar tipos em outro. Durante a fase vermelha do TDD ele acusa os testes que ainda não têm
-  implementação, o que é esperado.
+- **ESLint e typecheck rodam antes de cada `git commit` do Claude, não depois de cada edição.**
+  No TDD o código fica quebrado de propósito entre um passo e outro, e cada falha esperada
+  voltava para o contexto como erro (gastando tokens e induzindo "consertos" fora de hora). Como
+  o projeto faz um commit por ciclo, a checagem continua acontecendo a cada ciclo. O ESLint olha
+  os `.ts`/`.tsx` alterados em relação ao HEAD mais os novos (não só o stage, porque o comando
+  costuma ser `git add ... && git commit`); o typecheck é do projeto inteiro (incremental),
+  porque mudar um arquivo pode quebrar tipos em outro. Commits feitos à mão continuam cobertos
+  pelo CI.
+- **A saída devolvida pelos hooks é curta e sem cores**: só os 10 primeiros erros de tipo, o
+  reporter `dot` do Vitest e `NO_COLOR=1` (o Vitest trata `FORCE_COLOR=0` como cores ligadas, e
+  os códigos ANSI quase dobravam o tamanho da saída no JSON).

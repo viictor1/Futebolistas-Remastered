@@ -58,5 +58,5 @@ comentários e recuperação de senha por e-mail.
 
 ## Hooks do Claude Code (`.claude/`)
 
-Bloqueio de arquivos de segredo, ESLint e typecheck depois de editar `.ts`/`.tsx` e testes
+Bloqueio de arquivos de segredo, ESLint e typecheck antes de cada `git commit` e testes
 unitários antes de encerrar. Autoteste: `node .claude/hooks/test-hooks.mjs`.
