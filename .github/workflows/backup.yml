@@ -1,0 +1,70 @@
+name: Backup do banco
+
+on:
+  schedule:
+    # Todo domingo às 06:17 UTC (03:17 em Brasília).
+    - cron: "17 6 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+env:
+  AGE_VERSION: v1.4.0
+  AGE_SHA256: 63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd
+
+jobs:
+  backup:
+    name: Backup criptografado do Postgres
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Sem NEON_BACKUP_URL: avisa e termina sem erro. Com URL e sem chave: falha.
+      - name: Conferir configuração
+        id: config
+        env:
+          NEON_BACKUP_URL: ${{ secrets.NEON_BACKUP_URL }}
+          BACKUP_AGE_PUBLIC_KEY: ${{ secrets.BACKUP_AGE_PUBLIC_KEY }}
+        run: bash scripts/backup/check-config.sh
+
+      - name: Instalar age ${{ env.AGE_VERSION }}
+        if: steps.config.outputs.configured == 'true'
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/age.tar.gz" \
+            "https://github.com/FiloSottile/age/releases/download/${AGE_VERSION}/age-${AGE_VERSION}-linux-amd64.tar.gz"
+          echo "${AGE_SHA256}  $RUNNER_TEMP/age.tar.gz" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/age.tar.gz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/age" >> "$GITHUB_PATH"
+
+      # pg_dump com a mesma versão principal do Postgres do Neon, criptografado na hora com a
+      # chave PÚBLICA. A chave privada não existe no Actions: só quem a guarda consegue abrir.
+      - name: pg_dump criptografado com age
+        id: dump
+        if: steps.config.outputs.configured == 'true'
+        env:
+          NEON_BACKUP_URL: ${{ secrets.NEON_BACKUP_URL }}
+          BACKUP_AGE_PUBLIC_KEY: ${{ secrets.BACKUP_AGE_PUBLIC_KEY }}
+        run: |
+          name="futebolistas-$(date -u +%Y%m%dT%H%M%SZ)"
+          bash scripts/backup/dump-encrypted.sh "$RUNNER_TEMP/$name.dump.age"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "path=$RUNNER_TEMP/$name.dump.age" >> "$GITHUB_OUTPUT"
+
+      - name: Guardar backup criptografado (90 dias)
+        if: steps.config.outputs.configured == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.dump.outputs.name }}
+          path: ${{ steps.dump.outputs.path }}
+          retention-days: 90
+          if-no-files-found: error
+          # O arquivo já sai compactado (formato custom do pg_dump) e criptografado.
+          compression-level: 0

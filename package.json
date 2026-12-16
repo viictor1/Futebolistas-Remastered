@@ -21,7 +21,8 @@
     "reset-password": "tsx scripts/reset-password.ts",
     "prepare": "lefthook install",
     "secrets:staged": "sh scripts/gitleaks.sh git --pre-commit --staged --redact --no-banner --verbose .",
-    "secrets:scan": "sh scripts/gitleaks.sh git --redact --no-banner --verbose ."
+    "secrets:scan": "sh scripts/gitleaks.sh git --redact --no-banner --verbose .",
+    "backup:test": "bash scripts/backup/smoke-test.sh"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",
