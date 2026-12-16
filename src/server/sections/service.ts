@@ -3,6 +3,7 @@ import { asc, eq, sql } from "drizzle-orm";
 import { getDb } from "@/server/db/client";
 import { sections, type Section } from "@/server/db/schema";
 import {
+  fieldConflict,
   invalid,
   notFound,
   ok,
@@ -15,12 +16,7 @@ import { isUuid } from "@/server/validation";
 
 import { sectionInputSchema } from "./schema";
 
-const DUPLICATE_SLUG = {
-  ok: false,
-  code: "CONFLICT",
-  error: "Confira os campos destacados.",
-  fieldErrors: { slug: ["Já existe uma seção com esse slug."] },
-} as const;
+const duplicateSlug = () => fieldConflict("slug", "Já existe uma seção com esse slug.");
 
 export function listSections(): Promise<Section[]> {
   return getDb().select().from(sections).orderBy(asc(sections.name));
@@ -39,7 +35,7 @@ export async function createSection(raw: unknown): Promise<ServiceResult<Section
     const [section] = await getDb().insert(sections).values(parsed.data).returning();
     return ok(section!);
   } catch (error) {
-    if (pgErrorCode(error) === PG_UNIQUE_VIOLATION) return DUPLICATE_SLUG;
+    if (pgErrorCode(error) === PG_UNIQUE_VIOLATION) return duplicateSlug();
     throw error;
   }
 }
@@ -56,7 +52,7 @@ export async function updateSection(id: string, raw: unknown): Promise<ServiceRe
       .returning();
     return section ? ok(section) : notFound("Seção");
   } catch (error) {
-    if (pgErrorCode(error) === PG_UNIQUE_VIOLATION) return DUPLICATE_SLUG;
+    if (pgErrorCode(error) === PG_UNIQUE_VIOLATION) return duplicateSlug();
     throw error;
   }
 }
