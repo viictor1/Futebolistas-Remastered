@@ -3,11 +3,12 @@ import { and, eq, lt } from "drizzle-orm";
 import { getDb } from "@/server/db/client";
 import { sessions, users, type Session, type User } from "@/server/db/schema";
 
+import { SESSION_TTL_MS } from "./session-ttl";
 import { generateSessionToken, hashSessionToken, isWellFormedSessionToken } from "./token";
 
-const HOUR = 3_600_000;
+export { SESSION_TTL_MS };
 
-export const SESSION_TTL_MS = 7 * 24 * HOUR;
+const HOUR = 3_600_000;
 /** A expiração é empurrada para frente no máximo uma vez por hora, para não escrever a cada request. */
 const RENEW_AFTER_MS = HOUR;
 
