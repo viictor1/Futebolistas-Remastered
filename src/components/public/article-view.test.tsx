@@ -43,9 +43,10 @@ describe("ArticleView", () => {
 });
 
 describe("ArticleCard", () => {
-  it("leva para a matéria e escapa o título", () => {
+  it("mostra o título com escape e o link 'Ler Mais' leva para a matéria", () => {
     const { container } = render(<ArticleCard article={article} />);
-    expect(screen.getByRole("link", { name: XSS_TITLE })).toHaveAttribute("href", "/materias/materia");
+    expect(screen.getByText(XSS_TITLE)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Ler Mais" })).toHaveAttribute("href", "/materias/materia");
     expect(container.querySelector("img[onerror]")).toBeNull();
   });
 });

@@ -2,6 +2,8 @@ import Link from "next/link";
 
 import { formatPublicDate } from "@/lib/dates";
 
+import { ArticleCarousel } from "./article-carousel";
+
 export type ArticleCardData = {
   title: string;
   slug: string;
@@ -12,26 +14,23 @@ export type ArticleCardData = {
 
 export function ArticleCard({ article }: { article: ArticleCardData }) {
   return (
-    <article className="flex flex-col gap-3 sm:flex-row sm:gap-5">
-      {article.coverUrl && (
-        // eslint-disable-next-line @next/next/no-img-element -- next/image usa style inline, bloqueado pela CSP
-        <img
-          src={article.coverUrl}
-          alt=""
-          loading="lazy"
-          className="aspect-[16/10] w-full rounded object-cover sm:w-56 sm:flex-none"
-        />
-      )}
-      <div className="flex flex-col gap-2">
-        <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+    <article
+      data-slide
+      className="flex w-64 flex-none snap-start flex-col bg-white shadow-[0_5px_10px_rgba(0,0,0,0.1)] transition-transform hover:scale-105"
+    >
+      <div className="h-2 w-full bg-neutral-200" />
+      <div className="flex flex-col items-center gap-3 p-5">
+        {article.coverUrl && (
+          // eslint-disable-next-line @next/next/no-img-element -- next/image usa style inline, bloqueado pela CSP
+          <img src={article.coverUrl} alt="" loading="lazy" className="h-40 w-full object-contain" />
+        )}
+        <p className="text-xs uppercase tracking-wide text-site-text">
           <time dateTime={article.publishedAt.toISOString()}>{formatPublicDate(article.publishedAt)}</time>
         </p>
-        <h2 className="font-serif text-xl font-bold leading-snug">
-          <Link href={`/materias/${article.slug}`} className="hover:underline">
-            {article.title}
-          </Link>
-        </h2>
-        <p className="text-neutral-700">{article.summary}</p>
+        <h2 className="text-center font-semibold leading-snug">{article.title}</h2>
+        <Link href={`/materias/${article.slug}`} className="text-sm text-blue-700 underline">
+          Ler Mais
+        </Link>
       </div>
     </article>
   );
@@ -39,15 +38,13 @@ export function ArticleCard({ article }: { article: ArticleCardData }) {
 
 export function ArticleList({ articles }: { articles: ArticleCardData[] }) {
   if (articles.length === 0) {
-    return <p className="text-neutral-600">Nenhuma matéria publicada por aqui ainda.</p>;
+    return <p className="text-site-text">Nenhuma matéria publicada por aqui ainda.</p>;
   }
   return (
-    <ul className="flex flex-col divide-y divide-neutral-200">
+    <ArticleCarousel>
       {articles.map((article) => (
-        <li key={article.slug} className="py-6 first:pt-0">
-          <ArticleCard article={article} />
-        </li>
+        <ArticleCard key={article.slug} article={article} />
       ))}
-    </ul>
+    </ArticleCarousel>
   );
 }
