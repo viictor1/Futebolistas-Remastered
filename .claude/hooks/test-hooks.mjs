@@ -70,10 +70,27 @@ try {
     !result.out.includes("ESLint falhou") && !result.out.includes("__hook_probe__"),
   );
 
+  // Muitos erros de tipo: a saída devolvida fica curta (só os primeiros erros e a contagem).
+  const manyErrors = Array.from({ length: 30 }, (_, i) => `export const e${i}: number = "x";`).join("\n");
+  writeFileSync(probe, `${manyErrors}\n`);
+  result = runHook("post-edit-check.mjs", { tool_name: "Write", tool_input: { file_path: probe } });
+  check("pós-edição: com muitos erros, devolve no máximo 10", (result.out.match(/error TS/g) ?? []).length <= 10);
+  check("pós-edição: com muitos erros, informa quantos ficaram de fora", /mais \d+ erro/.test(result.out));
+
   result = runHook("post-edit-check.mjs", { tool_name: "Write", tool_input: { file_path: "README.md" } });
   check("pós-edição: ignora arquivos que não são .ts/.tsx", result.out === "");
 } finally {
   rmSync(probe, { force: true });
+}
+
+// Fase vermelha do TDD: teste novo importa código que ainda não existe. Não roda o typecheck.
+const redTest = path.join(projectDir, "src", "__hook_probe_red__.test.ts");
+try {
+  writeFileSync(redTest, 'import { expect, it } from "vitest";\n\nexport const n: number = "x";\n\nit("x", () => {\n  expect(n).toBe(1);\n});\n');
+  const result = runHook("post-edit-check.mjs", { tool_name: "Write", tool_input: { file_path: redTest } });
+  check("pós-edição: em arquivo de teste, não roda o typecheck", !result.out.includes("Typecheck falhou"));
+} finally {
+  rmSync(redTest, { force: true });
 }
 
 // --- Stop: testes unitários -----------------------------------------------------------
@@ -89,6 +106,7 @@ try {
   result = runHook("stop-unit-tests.mjs", { stop_hook_active: false });
   check("stop: com teste vermelho, impede o encerramento", result.out.includes('"decision":"block"'));
   check("stop: devolve o nome do teste que falhou", result.out.includes("falha de propósito"));
+  check("stop: a falha devolvida é curta", result.out.length <= 2500);
 
   result = runHook("stop-unit-tests.mjs", { stop_hook_active: true });
   check("stop: com stop_hook_active, não roda de novo (sem loop)", result.out === "");
