@@ -181,7 +181,16 @@ dúvida, a regra foi escolher a opção mais restritiva e mais simples.
   container. Os bancos são criados pelo `POSTGRES_DB` do container, sem script de inicialização.
 - **No CI, o Playwright gera também o relatório HTML**, enviado como artefato (14 dias) só quando
   algum teste falha.
-- **Node 24 no CI**, a versão LTS usada pela Vercel. O `engines` aceita Node 22 ou superior.
+- **Node 24 no CI e na Vercel, travado por `"engines": { "node": "24.x" }`.** A Vercel escolhe o
+  runtime pelo `engines` e, com `>=22`, usaria a versão mais nova que oferece (26), diferente do
+  CI. Travar em 24.x mantém CI, produção e `@types/node` na mesma versão. Subir para o 26 é uma
+  mudança deliberada: `engines`, `NODE_VERSION` no CI e `@types/node` juntos.
+- **Dependabot ignora versões principais de `typescript` e `@types/node`.** O `@types/node`
+  acompanha o runtime (acima). O TypeScript 7 (compilador nativo) não tem a API JavaScript que o
+  `typescript-eslint` usa e o lint quebra; reavaliar quando o `typescript-eslint` aceitar o
+  TS 7.1 estável (issue typescript-eslint#10940). Ficar no 5.x é a opção mais simples: o TS 7 ao
+  lado do 6, como a doc do Next sugere, traria dois compiladores para ganhar só velocidade num
+  typecheck de cerca de 1 s.
 
 ## Proteção do repositório no GitHub
 
