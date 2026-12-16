@@ -27,6 +27,8 @@ Blob e deploy na Vercel.
 - Toda decisão relevante vai para `DECISIONS.md` com o motivo. Na dúvida, escolha a opção mais
   restritiva e mais simples.
 - Antes de adicionar dependência, confira se é mantida e amplamente usada. Prefira poucas.
+- Docs do Next em `node_modules/next/dist/docs/`: ache o guia do assunto com `grep -rl` e leia só
+  o trecho relevante. Nunca leia o diretório inteiro nem arquivos inteiros sem necessidade.
 
 ## Segurança (resumo)
 
