@@ -18,3 +18,14 @@
 - **`sitemap.xml` e `robots.txt` gerados pelo Next**, a partir das mesmas consultas públicas. O
   `robots.txt` só pede que robôs evitem `/admin` e `/api/`; a proteção real continua sendo a
   sessão (e o `noindex` do painel).
+- **Cabeçalhos de segurança no proxy** (`src/server/security/headers.ts`), aplicados a toda
+  resposta: CSP com nonce por requisição (`script-src`/`style-src` com `'nonce-…'` e
+  `'strict-dynamic'`, sem `unsafe-inline`; `'unsafe-eval'` só em desenvolvimento, que o React
+  usa para reconstruir stack traces), `img-src` liberando `blob:`, `data:` e o domínio do
+  Vercel Blob (as capas das matérias), `frame-ancestors 'none'`, `object-src 'none'`,
+  `base-uri 'self'`, `form-action 'self'` e `upgrade-insecure-requests` fora de dev. Junto:
+  HSTS (2 anos, `includeSubDomains`), `X-Content-Type-Options: nosniff`,
+  `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin` e
+  `Permissions-Policy` zerando câmera/microfone/geolocalização. A rota `/uploads/[file]` mantém
+  sua própria CSP restritiva (`default-src 'none'; sandbox`), por servir arquivo binário fora do
+  HTML da página.
