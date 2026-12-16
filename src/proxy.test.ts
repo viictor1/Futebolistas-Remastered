@@ -20,6 +20,29 @@ function sessionSetCookie(response: Response) {
     .find((c) => c.startsWith(`${SESSION_COOKIE_NAME}=`));
 }
 
+describe("proxy: cabeçalhos de segurança", () => {
+  it("aplica a CSP e os demais cabeçalhos em página pública e no painel", () => {
+    for (const path of ["/", "/admin"]) {
+      const response = proxy(request(path));
+      expect(response.headers.get("Content-Security-Policy")).toMatch(/nonce-/);
+      expect(response.headers.get("Strict-Transport-Security")).toMatch(/max-age=\d+/);
+      expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
+      expect(response.headers.get("X-Frame-Options")).toBe("DENY");
+    }
+  });
+
+  it("gera um nonce novo a cada requisição", () => {
+    const nonceOf = (response: Response) =>
+      /'nonce-([^']+)'/.exec(response.headers.get("Content-Security-Policy") ?? "")?.[1];
+
+    const first = nonceOf(proxy(request("/")));
+    const second = nonceOf(proxy(request("/")));
+
+    expect(first).toBeDefined();
+    expect(first).not.toBe(second);
+  });
+});
+
 describe("proxy: renovação do cookie de sessão", () => {
   it("renova o cookie por mais 7 dias ao navegar no painel", () => {
     const token = generateSessionToken();
