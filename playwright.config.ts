@@ -22,7 +22,6 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   // No CI também gera o relatório HTML, que vira artefato quando algo falha.
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
-  globalSetup: "./tests/e2e/global-setup.ts",
   use: {
     baseURL,
     trace: "off",
@@ -31,7 +30,8 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: `pnpm build && pnpm start --port ${PORT}`,
+    // O banco é preparado aqui, e não num globalSetup, porque o Playwright sobe o webServer antes.
+    command: `tsx tests/e2e/prepare-db.ts && pnpm build && pnpm start --port ${PORT}`,
     url: baseURL,
     timeout: 240_000,
     reuseExistingServer: false,

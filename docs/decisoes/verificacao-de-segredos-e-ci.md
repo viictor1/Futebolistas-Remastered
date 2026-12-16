@@ -28,3 +28,8 @@
   TS 7.1 estável (issue typescript-eslint#10940). Ficar no 5.x é a opção mais simples: o TS 7 ao
   lado do 6, como a doc do Next sugere, traria dois compiladores para ganhar só velocidade num
   typecheck de cerca de 1 s.
+- **O banco e2e é preparado no comando do `webServer`, não num `globalSetup`.** O Playwright
+  sobe o `webServer` antes do `globalSetup`; no CI o banco começa vazio, a home respondia 500 e o
+  servidor nunca ficava pronto (issue #10). Localmente passava porque o banco guardava as tabelas
+  de runs anteriores. `tests/e2e/prepare-db.ts` recria o schema, aplica as migrations e cria a
+  conta da redatora antes do `build`, então todo run local começa do mesmo banco vazio do CI.

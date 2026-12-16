@@ -4,8 +4,13 @@ import { e2eEnv } from "../../playwright.config";
 
 import { ADMIN } from "./fixtures";
 
-/** Recria o banco e2e do zero, aplica as migrations e cria a conta da redatora. */
-export default async function globalSetup() {
+/**
+ * Recria o banco e2e do zero, aplica as migrations e cria a conta da redatora.
+ *
+ * Roda no comando do `webServer`, antes do build: o Playwright sobe o `webServer` antes do
+ * `globalSetup`, e com o banco vazio a home responderia 500 e o servidor nunca ficaria pronto.
+ */
+async function main() {
   Object.assign(process.env, e2eEnv);
 
   const sql = postgres(e2eEnv.DATABASE_URL, { max: 1, onnotice: () => {} });
@@ -24,3 +29,8 @@ export default async function globalSetup() {
   const { closeDb } = await import("@/server/db/client");
   await closeDb();
 }
+
+main().catch((error: unknown) => {
+  console.error("Falha ao preparar o banco e2e:", error instanceof Error ? error.message : error);
+  process.exitCode = 1;
+});
