@@ -10,6 +10,7 @@ import {
   updateArticleAction,
 } from "@/app/admin/actions/articles";
 import { ArticleForm } from "@/components/admin/article-form";
+import { CoverField } from "@/components/admin/cover-field";
 import { ConfirmDeleteForm } from "@/components/admin/confirm-delete-form";
 import { PublishControls } from "@/components/admin/publish-controls";
 import { StatusBadge } from "@/components/admin/status-badge";
@@ -51,6 +52,7 @@ export default async function EditArticlePage({ params }: PageProps<"/admin/mate
       <ArticleForm
         action={updateArticleAction}
         previewAction={previewMarkdownAction}
+        coverField={<CoverField initialUrl={article.coverUrl ?? ""} />}
         sections={sections.map(({ id: sectionId, name }) => ({ id: sectionId, name }))}
         submitLabel="Salvar"
         initial={{

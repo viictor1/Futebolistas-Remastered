@@ -2,6 +2,8 @@ import { z } from "zod";
 
 import { parseDateTimeLocal } from "@/lib/dates";
 import { optionalSlugField, resolveSlug, SLUG_UNAVAILABLE_MESSAGE } from "@/lib/slug";
+import { getEnv } from "@/server/env";
+import { isAllowedCoverUrl } from "@/server/uploads/cover-url";
 import { requiredText, text } from "@/server/validation";
 
 export const ARTICLE_LIMITS = { title: 200, summary: 500, body: 100_000 } as const;
@@ -16,8 +18,11 @@ const publishedAtField = text("A data de publicação", 16).transform((value, ct
   return date;
 });
 
-/** Capa: por enquanto só vazio. O upload (etapa 6) amplia esta regra. */
-const coverUrlField = text("A capa", 500).refine((value) => value === "", "Capa inválida.");
+/** Capa: vazia ou um arquivo gerado pelo nosso upload, no destino configurado. */
+const coverUrlField = text("A capa", 500).refine(
+  (value) => value === "" || isAllowedCoverUrl(value, getEnv().STORAGE_DRIVER),
+  "Capa inválida. Envie a imagem pelo campo de capa.",
+);
 
 export const articleInputSchema = z
   .object({

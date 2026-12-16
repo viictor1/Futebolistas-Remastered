@@ -94,6 +94,14 @@ describe("autorização das Server Actions do painel", () => {
     expect(actions.length).toBeGreaterThan(0);
   });
 
+  it("todo Route Handler do painel tem teste de autorização", () => {
+    // Novos handlers em src/app/api/admin precisam de um teste como o de tests/integration/uploads.test.ts
+    // (sem sessão, sessão expirada, sessão de logout e Origin) antes de entrar nesta lista.
+    const dir = path.join(process.cwd(), "src/app/api/admin");
+    const handlers = readdirSync(dir, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith("route.ts"));
+    expect(handlers.sort()).toEqual([path.join("uploads", "route.ts")]);
+  });
+
   for (const [stateName, arrange] of Object.entries(states)) {
     describe(stateName, () => {
       for (const { label, file, fn } of actions) {

@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { createArticleAction, previewMarkdownAction } from "@/app/admin/actions/articles";
 import { ArticleForm } from "@/components/admin/article-form";
+import { CoverField } from "@/components/admin/cover-field";
 import { requireAdminPage } from "@/server/auth/current-session";
 import { listSections } from "@/server/sections/service";
 
@@ -26,6 +27,7 @@ export default async function NewArticlePage() {
         <ArticleForm
           action={createArticleAction}
           previewAction={previewMarkdownAction}
+          coverField={<CoverField initialUrl="" />}
           sections={sections.map(({ id, name }) => ({ id, name }))}
           submitLabel="Salvar rascunho"
         />

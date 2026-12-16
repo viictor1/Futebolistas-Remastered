@@ -56,6 +56,18 @@ describe("serviço de matérias (painel)", () => {
     expect(Object.keys(result.fieldErrors ?? {}).sort()).toEqual(["body", "publishedAt", "sectionId", "slug", "summary", "title"]);
   });
 
+  it("aceita como capa só arquivos do nosso upload", async () => {
+    const { author, input } = await setup();
+    const ours = "/uploads/0123456789abcdef0123456789abcdef.webp";
+    const result = await createArticle({ ...input, coverUrl: ours }, author.id);
+    expect(result).toMatchObject({ ok: true, data: { coverUrl: ours } });
+
+    for (const coverUrl of ["https://rastreador.example/pixel.gif", "javascript:alert(1)", "/uploads/../x.jpg"]) {
+      const bad = await createArticle({ ...input, slug: `capa-${Math.random().toString(36).slice(2, 8)}`, coverUrl }, author.id);
+      expect(bad, coverUrl).toMatchObject({ ok: false, fieldErrors: { coverUrl: ["Capa inválida. Envie a imagem pelo campo de capa."] } });
+    }
+  });
+
   it("limita o tamanho do corpo", async () => {
     const { author, input } = await setup();
     const result = await createArticle({ ...input, body: "a".repeat(100_001) }, author.id);
