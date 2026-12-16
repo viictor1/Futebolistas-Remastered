@@ -30,13 +30,13 @@ export function run(command, args) {
 }
 
 function withoutForceColor(env) {
-  const { FORCE_COLOR: _ignored, ...rest } = env;
+  const rest = { ...env };
+  delete rest.FORCE_COLOR;
   return rest;
 }
 
 /** Códigos de cor viram `\u001b[..m` no JSON e quase dobram o tamanho da saída. */
 function stripAnsi(text) {
-  // eslint-disable-next-line no-control-regex
   return text.replace(/\u001b\[[0-9;]*m/g, "");
 }
 
