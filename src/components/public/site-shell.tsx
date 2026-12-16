@@ -18,7 +18,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
               <p className="w-[170px] text-right text-sm font-bold leading-tight">FUTEBOL FEMININO</p>
             </div>
           </div>
-          <hr className="mt-2 border-black" style={{ borderTopWidth: 3 }} />
+          <hr className="mt-2 border-black border-t-[3px]" />
         </div>
         <nav className="bg-site-stripe">
           <ul className="flex flex-wrap justify-center text-sm font-bold tracking-wide text-white">
