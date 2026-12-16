@@ -23,7 +23,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ fil
 
   let data: Buffer;
   try {
-    data = await readFile(path.join(localUploadDir(), file));
+    data = await readFile(path.join(/* turbopackIgnore: true */ localUploadDir(), file));
   } catch {
     return notFound();
   }

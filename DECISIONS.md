@@ -130,6 +130,17 @@ dúvida, a regra foi escolher a opção mais restritiva e mais simples.
   deixei de fora por ser mais complexo.
 - **Imagens antigas não são apagadas** quando a capa é trocada ou a matéria é excluída. É um
   custo pequeno de armazenamento, e uma limpeza periódica pode vir depois.
+- **`/* turbopackIgnore: true */` nos caminhos do driver local** (o `path.resolve` da pasta e
+  cada `path.join` passado a `readFile`/`writeFile`; marcar só o primeiro não basta). Sem a marca, o
+  Turbopack não sabe qual pasta o código vai ler e rastreia o projeto inteiro (inclusive `.env`,
+  `.git` e o código-fonte) para dentro da função de `/uploads/[file]`, o que deixa o deploy lento
+  e pode estourar o limite de tamanho da Vercel. Restringir a uma subpasta fixa tiraria a
+  flexibilidade do `UPLOAD_DIR` que os testes usam, e liberar o acesso só em desenvolvimento não
+  basta, porque o e2e roda o build de produção com o driver local. Como em produção o driver é
+  sempre o Blob, deixar esse caminho fora do rastreamento não perde nada.
+- **`pnpm build:check-trace` no CI**, logo depois do `build`: falha se algum `.nft.json` incluir
+  arquivo fora de `node_modules/` e `.next/`. O aviso do build passa despercebido com facilidade,
+  e o que importa de fato é o que vai para o pacote da função.
 
 ## Site público
 
