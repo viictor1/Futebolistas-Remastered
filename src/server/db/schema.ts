@@ -35,18 +35,6 @@ export const users = pgTable(
   (t) => [check("users_email_lowercase", sql`${t.email} = lower(${t.email})`)],
 );
 
-export const sections = pgTable(
-  "sections",
-  {
-    id: uuid().primaryKey().defaultRandom(),
-    name: text().notNull(),
-    slug: text().notNull().unique(),
-    description: text().notNull().default(""),
-    ...timestamps,
-  },
-  (t) => [check("sections_slug_format", sql`${t.slug} ~ ${sql.raw(`'${SLUG_PATTERN}'`)}`)],
-);
-
 export const articles = pgTable(
   "articles",
   {
@@ -56,9 +44,6 @@ export const articles = pgTable(
     summary: text().notNull(),
     body: text().notNull(),
     coverUrl: text(),
-    sectionId: uuid()
-      .notNull()
-      .references(() => sections.id, { onDelete: "restrict" }),
     authorId: uuid()
       .notNull()
       .references(() => users.id, { onDelete: "restrict" }),
@@ -73,7 +58,6 @@ export const articles = pgTable(
       sql`${t.status} <> 'publicada' or ${t.publishedAt} is not null`,
     ),
     index("articles_public_listing_idx").on(t.status, t.publishedAt.desc()),
-    index("articles_section_idx").on(t.sectionId),
   ],
 );
 
@@ -110,7 +94,6 @@ export const loginAttempts = pgTable(
 );
 
 export type User = typeof users.$inferSelect;
-export type Section = typeof sections.$inferSelect;
 export type Article = typeof articles.$inferSelect;
 export type ArticleStatus = (typeof articleStatus.enumValues)[number];
 export type Session = typeof sessions.$inferSelect;

@@ -1,5 +1,5 @@
 import { getDb } from "@/server/db/client";
-import { articles, sections, users, type ArticleStatus } from "@/server/db/schema";
+import { articles, users, type ArticleStatus } from "@/server/db/schema";
 import { hashPassword } from "@/server/auth/password";
 
 export const ADMIN_EMAIL = "ana@futebolistas.com.br";
@@ -21,19 +21,6 @@ export async function createUser(
 
 let counter = 0;
 
-export async function createSection(overrides: Partial<{ name: string; slug: string }> = {}) {
-  counter += 1;
-  const [section] = await getDb()
-    .insert(sections)
-    .values({
-      name: overrides.name ?? `Seção ${counter}`,
-      slug: overrides.slug ?? `secao-${counter}`,
-      description: "Descrição da seção",
-    })
-    .returning();
-  return section!;
-}
-
 export async function createArticle(
   overrides: Partial<{
     title: string;
@@ -42,13 +29,11 @@ export async function createArticle(
     body: string;
     status: ArticleStatus;
     publishedAt: Date | null;
-    sectionId: string;
     authorId: string;
     coverUrl: string | null;
   }> = {},
 ) {
   counter += 1;
-  const sectionId = overrides.sectionId ?? (await createSection()).id;
   const authorId =
     overrides.authorId ?? (await createUser({ email: `autora${counter}@exemplo.com` })).id;
   const status = overrides.status ?? "rascunho";
@@ -67,7 +52,6 @@ export async function createArticle(
           : status === "publicada"
             ? new Date(Date.now() - 60_000)
             : null,
-      sectionId,
       authorId,
     })
     .returning();

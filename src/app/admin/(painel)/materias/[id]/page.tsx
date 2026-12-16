@@ -18,14 +18,13 @@ import { articleDisplayStatus } from "@/lib/article-status";
 import { formatDateTimeLocal } from "@/lib/dates";
 import { getArticleForAdmin } from "@/server/articles/service";
 import { requireAdminPage } from "@/server/auth/current-session";
-import { listSections } from "@/server/sections/service";
 
 export const metadata: Metadata = { title: "Editar matéria" };
 
 export default async function EditArticlePage({ params }: PageProps<"/admin/materias/[id]">) {
   await requireAdminPage();
   const { id } = await params;
-  const [article, sections] = await Promise.all([getArticleForAdmin(id), listSections()]);
+  const article = await getArticleForAdmin(id);
   if (!article) notFound();
 
   const status = articleDisplayStatus(article.status, article.publishedAt);
@@ -53,7 +52,6 @@ export default async function EditArticlePage({ params }: PageProps<"/admin/mate
         action={updateArticleAction}
         previewAction={previewMarkdownAction}
         coverField={<CoverField initialUrl={article.coverUrl ?? ""} />}
-        sections={sections.map(({ id: sectionId, name }) => ({ id: sectionId, name }))}
         submitLabel="Salvar"
         initial={{
           id: article.id,
@@ -61,7 +59,6 @@ export default async function EditArticlePage({ params }: PageProps<"/admin/mate
           slug: article.slug,
           summary: article.summary,
           body: article.body,
-          sectionId: article.sectionId,
           coverUrl: article.coverUrl ?? "",
           publishedAt: article.publishedAt ? formatDateTimeLocal(article.publishedAt) : "",
         }}

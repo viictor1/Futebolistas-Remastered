@@ -1,8 +1,7 @@
 # Futebolistas
 
 Site jornalístico sobre a política do futebol feminino brasileiro. Uma única redatora (Ana Julia)
-publica matérias organizadas em seções por um painel administrativo; os leitores só leem, sem
-conta. Next.js (App Router) + TypeScript estrito, Postgres (Neon) com Drizzle, Tailwind, Vercel
+publica matérias por um painel administrativo; os leitores só leem, sem conta. Next.js (App Router) + TypeScript estrito, Postgres (Neon) com Drizzle, Tailwind, Vercel
 Blob e deploy na Vercel.
 
 @AGENTS.md
@@ -13,6 +12,8 @@ Blob e deploy na Vercel.
 - `pnpm dev` servidor de desenvolvimento
 - `pnpm test:unit` unitários e componentes · `pnpm test:integration` integração (precisa do
   `db:up`) · `pnpm test` os dois · `pnpm test:e2e` Playwright contra o build de produção
+- `pnpm test:integration:changed` só os testes de integração afetados pelo que mudou desde o
+  HEAD, pra rodar localmente durante o ciclo; o CI roda a suíte completa antes do merge
 - `pnpm lint` · `pnpm typecheck` · `pnpm build`
 - `pnpm db:generate` gera migration depois de mudar `src/server/db/schema.ts`
 - `pnpm create-admin` / `pnpm reset-password` gerenciam a conta da redatora
@@ -27,6 +28,9 @@ Blob e deploy na Vercel.
 - Toda decisão relevante vai para `docs/decisoes/<tema>.md` com o motivo (índice em
   `DECISIONS.md`; leia só o arquivo do tema antes de acrescentar, para não duplicar). Na
   dúvida, escolha a opção mais restritiva e mais simples.
+- Ao rodar teste manualmente durante o ciclo, rode só o arquivo relevante (ex.:
+  `vitest run caminho/do/arquivo.test.ts --reporter=dot`), não a suíte inteira: tudo que aparece
+  no terminal entra no contexto, então saída maior que o necessário é desperdício.
 - Antes de adicionar dependência, confira se é mantida e amplamente usada. Prefira poucas.
 - Docs do Next em `node_modules/next/dist/docs/`: ache o guia do assunto com `grep -rl` e leia só
   o trecho relevante. Nunca leia o diretório inteiro nem arquivos inteiros sem necessidade.
@@ -59,5 +63,6 @@ comentários e recuperação de senha por e-mail.
 
 ## Hooks do Claude Code (`.claude/`)
 
-Bloqueio de arquivos de segredo, ESLint e typecheck antes de cada `git commit` e testes
-unitários antes de encerrar. Autoteste: `node .claude/hooks/test-hooks.mjs`.
+Bloqueio de arquivos de segredo, ESLint e typecheck antes de cada `git commit` e, antes de
+encerrar, os testes unitários afetados pelo que mudou desde o HEAD (a suíte completa roda no
+CI antes do merge). Autoteste: `node .claude/hooks/test-hooks.mjs`.

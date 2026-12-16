@@ -13,17 +13,14 @@ const article = {
   slug: "materia",
   coverUrl: "/uploads/0123456789abcdef0123456789abcdef.jpg",
   publishedAt: new Date("2026-12-16T13:30:00Z"),
-  sectionName: "Política",
-  sectionSlug: "politica",
   authorName: "Ana Julia",
 };
 
 describe("ArticleView", () => {
-  it("mostra título, resumo, seção, data, autora, capa e corpo", () => {
+  it("mostra título, resumo, data, autora, capa e corpo", () => {
     const { container } = render(<ArticleView article={article} bodyHtml="<p>Corpo <strong>forte</strong></p>" />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(XSS_TITLE);
     expect(screen.getByText(XSS_SUMMARY)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Política" })).toHaveAttribute("href", "/secoes/politica");
     expect(container.querySelector("time")).toHaveAttribute("datetime", "2026-12-16T13:30:00.000Z");
     expect(screen.getByText("16 de dezembro de 2026")).toBeInTheDocument();
     expect(screen.getByText(/Ana Julia/)).toBeInTheDocument();

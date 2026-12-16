@@ -1,7 +1,7 @@
 # Futebolistas
 
 Site jornalístico sobre a política do futebol feminino brasileiro. A redatora publica matérias
-organizadas em seções por um painel administrativo; os leitores só leem, sem conta.
+por um painel administrativo; os leitores só leem, sem conta.
 
 Stack: Next.js (App Router) com TypeScript estrito, Postgres (Neon) com Drizzle ORM, Tailwind,
 Vercel Blob para imagens e deploy na Vercel. Testes com Vitest, Testing Library e Playwright.

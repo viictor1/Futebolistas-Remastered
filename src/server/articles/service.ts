@@ -1,14 +1,12 @@
 import { desc, eq, sql } from "drizzle-orm";
 
 import { getDb } from "@/server/db/client";
-import { articles, sections, type Article, type ArticleStatus } from "@/server/db/schema";
+import { articles, type Article, type ArticleStatus } from "@/server/db/schema";
 import {
   fieldConflict,
-  fieldFailure,
   invalid,
   notFound,
   ok,
-  PG_FOREIGN_KEY_VIOLATION,
   PG_UNIQUE_VIOLATION,
   pgErrorCode,
   type ServiceFailure,
@@ -23,7 +21,6 @@ const NOT_FOUND = notFound("Matéria");
 function translateDbError(error: unknown): ServiceFailure {
   const code = pgErrorCode(error);
   if (code === PG_UNIQUE_VIOLATION) return fieldConflict("slug", "Já existe uma matéria com esse slug.");
-  if (code === PG_FOREIGN_KEY_VIOLATION) return fieldFailure("INVALID", "sectionId", "Seção não encontrada.");
   throw error;
 }
 
@@ -34,7 +31,6 @@ export type AdminArticleListItem = {
   status: ArticleStatus;
   publishedAt: Date | null;
   updatedAt: Date;
-  sectionName: string;
 };
 
 /** Lista do painel. Mostra tudo, inclusive rascunhos: nunca use em páginas públicas. */
@@ -47,10 +43,8 @@ export async function listArticlesForAdmin(filter: { status?: ArticleStatus }): 
       status: articles.status,
       publishedAt: articles.publishedAt,
       updatedAt: articles.updatedAt,
-      sectionName: sections.name,
     })
     .from(articles)
-    .innerJoin(sections, eq(sections.id, articles.sectionId))
     .where(filter.status ? eq(articles.status, filter.status) : undefined)
     .orderBy(desc(articles.updatedAt), desc(articles.createdAt));
 }

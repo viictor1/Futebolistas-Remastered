@@ -33,7 +33,6 @@ export const articleInputSchema = z
       .string({ error: "O corpo: valor inválido." })
       .max(ARTICLE_LIMITS.body, `O corpo pode ter no máximo ${ARTICLE_LIMITS.body} caracteres.`)
       .refine((value) => value.trim() !== "", "Escreva o corpo da matéria."),
-    sectionId: z.uuid("Escolha uma seção."),
     coverUrl: coverUrlField,
     publishedAt: publishedAtField,
   })
@@ -51,7 +50,6 @@ export const ARTICLE_FORM_FIELDS = [
   "slug",
   "summary",
   "body",
-  "sectionId",
   "coverUrl",
   "publishedAt",
 ] as const;

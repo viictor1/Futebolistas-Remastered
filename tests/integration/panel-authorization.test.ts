@@ -5,7 +5,6 @@ import { sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as articleActions from "@/app/admin/actions/articles";
-import * as sectionActions from "@/app/admin/actions/sections";
 import { SESSION_COOKIE_NAME } from "@/server/auth/cookie-config";
 import { login } from "@/server/auth/login";
 import { createSession, invalidateSession, SESSION_TTL_MS } from "@/server/auth/session";
@@ -21,7 +20,6 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), refresh: vi.fn() }));
 /** Todos os módulos de Server Actions do painel. O login/logout (auth.ts) fica de fora. */
 const PANEL_ACTION_MODULES: Record<string, Record<string, unknown>> = {
   "articles.ts": articleActions,
-  "sections.ts": sectionActions,
 };
 
 type Action = (state: unknown, formData: FormData) => Promise<unknown>;
@@ -34,20 +32,17 @@ const actions = Object.entries(PANEL_ACTION_MODULES).flatMap(([file, mod]) =>
 
 /**
  * Formulário "válido" com todos os campos que as actions usam, para que só a sessão impeça a
- * ação. O `id` aponta para uma seção ou para uma matéria, conforme o módulo.
+ * ação. O `id` aponta para a matéria.
  */
-async function fullForm(file: string) {
+async function fullForm() {
   const article = await createArticle({ status: "rascunho" });
   const fd = new FormData();
   const fields: Record<string, string> = {
-    id: file === "sections.ts" ? article.sectionId : article.id,
-    name: "Seção invasora",
+    id: article.id,
     title: "Matéria invasora",
     slug: "invasora",
-    description: "x",
     summary: "x",
     body: "x",
-    sectionId: article.sectionId,
     coverUrl: "",
     publishedAt: "",
     confirmacao: "excluir",
@@ -58,8 +53,7 @@ async function fullForm(file: string) {
 
 async function snapshot() {
   const rows = await getDb().execute<{ dump: string }>(sql`
-    select coalesce((select json_agg(s order by s.id)::text from sections s), '') ||
-           coalesce((select json_agg(a order by a.id)::text from articles a), '') as dump`);
+    select coalesce((select json_agg(a order by a.id)::text from articles a), '') as dump`);
   return rows[0]!.dump;
 }
 
@@ -104,9 +98,9 @@ describe("autorização das Server Actions do painel", () => {
 
   for (const [stateName, arrange] of Object.entries(states)) {
     describe(stateName, () => {
-      for (const { label, file, fn } of actions) {
+      for (const { label, fn } of actions) {
         it(`${label} devolve não autorizado e não muda nada`, async () => {
-          const form = await fullForm(file);
+          const form = await fullForm();
           await arrange();
           const before = await snapshot();
           await expect(fn(undefined, form)).resolves.toEqual(UNAUTHORIZED);
@@ -120,9 +114,9 @@ describe("autorização das Server Actions do painel", () => {
     await createUser();
     const result = await login({ email: ADMIN_EMAIL, password: ADMIN_PASSWORD, ip: "203.0.113.71" });
     if (!result.ok) throw new Error("login de teste falhou");
-    for (const { label, file, fn } of actions) {
+    for (const { label, fn } of actions) {
       cookieJar.set(SESSION_COOKIE_NAME, result.token);
-      const form = await fullForm(file);
+      const form = await fullForm();
       const outcome = await fn(undefined, form).catch((e: unknown) => e);
       expect(outcome, label).not.toEqual(UNAUTHORIZED);
     }

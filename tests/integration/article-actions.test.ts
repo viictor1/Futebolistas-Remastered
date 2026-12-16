@@ -12,7 +12,7 @@ import { getArticleForAdmin, listArticlesForAdmin } from "@/server/articles/serv
 import { SESSION_COOKIE_NAME } from "@/server/auth/cookie-config";
 import { createSession } from "@/server/auth/session";
 
-import { createArticle, createSection, createUser } from "../support/factories";
+import { createArticle, createUser } from "../support/factories";
 import { cookieJar, resetNextRequest } from "../support/next-headers-mock";
 import { expectRedirect } from "../support/next-mocks";
 
@@ -37,10 +37,9 @@ beforeEach(async () => {
 
 describe("actions de matérias", () => {
   it("cria rascunho com a autora da sessão e abre a edição", async () => {
-    const section = await createSection();
     const promise = createArticleAction(
       undefined,
-      form({ title: "Nova matéria", slug: "", summary: "R", body: "C", sectionId: section.id, coverUrl: "", publishedAt: "" }),
+      form({ title: "Nova matéria", slug: "", summary: "R", body: "C", coverUrl: "", publishedAt: "" }),
     );
     const error = await promise.catch((e: { digest?: string }) => e);
     const [article] = await listArticlesForAdmin({});
@@ -50,8 +49,7 @@ describe("actions de matérias", () => {
   });
 
   it("ignora campos que não estão no formulário (ex.: status, autora)", async () => {
-    const section = await createSection();
-    const fd = form({ title: "T", slug: "t", summary: "R", body: "C", sectionId: section.id, coverUrl: "", publishedAt: "" });
+    const fd = form({ title: "T", slug: "t", summary: "R", body: "C", coverUrl: "", publishedAt: "" });
     fd.set("status", "publicada");
     fd.set("authorId", "00000000-0000-4000-8000-000000000000");
     await createArticleAction(undefined, fd).catch(() => {});
@@ -63,7 +61,7 @@ describe("actions de matérias", () => {
     const article = await createArticle({ authorId });
     const saved = await updateArticleAction(
       undefined,
-      form({ id: article.id, title: "Editada", slug: article.slug, summary: "R", body: "C", sectionId: article.sectionId, coverUrl: "", publishedAt: "" }),
+      form({ id: article.id, title: "Editada", slug: article.slug, summary: "R", body: "C", coverUrl: "", publishedAt: "" }),
     );
     expect(saved).toEqual({ ok: true, message: "Matéria salva." });
 

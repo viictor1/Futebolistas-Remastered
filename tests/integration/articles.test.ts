@@ -10,23 +10,21 @@ import {
   updateArticle,
 } from "@/server/articles/service";
 
-import { createArticle as makeArticle, createSection, createUser } from "../support/factories";
+import { createArticle as makeArticle, createUser } from "../support/factories";
 
 const MISSING = "00000000-0000-4000-8000-000000000000";
 
 async function setup() {
   const author = await createUser();
-  const section = await createSection({ name: "Política", slug: "politica" });
   const input = {
     title: "  CBF anuncia nova liga feminina  ",
     slug: "",
     summary: "Resumo da matéria",
     body: "Corpo em **Markdown**",
-    sectionId: section.id,
     coverUrl: "",
     publishedAt: "",
   };
-  return { author, section, input };
+  return { author, input };
 }
 
 describe("serviço de matérias (painel)", () => {
@@ -48,12 +46,12 @@ describe("serviço de matérias (painel)", () => {
   it("valida os campos", async () => {
     const { author, input } = await setup();
     const result = await createArticle(
-      { ...input, title: "", summary: "", body: "", sectionId: "x", slug: "Ruim", publishedAt: "amanhã" },
+      { ...input, title: "", summary: "", body: "", slug: "Ruim", publishedAt: "amanhã" },
       author.id,
     );
     expect(result.ok).toBe(false);
     if (result.ok) return;
-    expect(Object.keys(result.fieldErrors ?? {}).sort()).toEqual(["body", "publishedAt", "sectionId", "slug", "summary", "title"]);
+    expect(Object.keys(result.fieldErrors ?? {}).sort()).toEqual(["body", "publishedAt", "slug", "summary", "title"]);
   });
 
   it("aceita como capa só arquivos do nosso upload", async () => {
@@ -74,12 +72,8 @@ describe("serviço de matérias (painel)", () => {
     expect(result).toMatchObject({ ok: false, fieldErrors: { body: expect.any(Array) } });
   });
 
-  it("recusa seção inexistente e slug repetido como erros de campo", async () => {
+  it("recusa slug repetido como erro de campo", async () => {
     const { author, input } = await setup();
-    expect(await createArticle({ ...input, sectionId: MISSING }, author.id)).toMatchObject({
-      ok: false,
-      fieldErrors: { sectionId: ["Seção não encontrada."] },
-    });
     await createArticle(input, author.id);
     expect(await createArticle(input, author.id)).toMatchObject({
       ok: false,
@@ -95,7 +89,6 @@ describe("serviço de matérias (painel)", () => {
       slug: "novo-titulo",
       summary: "Novo resumo",
       body: "Novo corpo",
-      sectionId: article.sectionId,
       coverUrl: "",
       publishedAt: "",
     });
@@ -137,14 +130,13 @@ describe("serviço de matérias (painel)", () => {
     }
   });
 
-  it("lista para o painel com filtro de status, nome da seção e mais recentes primeiro", async () => {
-    const section = await createSection({ name: "Clubes", slug: "clubes" });
-    const draft = await makeArticle({ title: "Rascunho", sectionId: section.id });
-    const published = await makeArticle({ title: "Publicada", status: "publicada", sectionId: section.id });
+  it("lista para o painel com filtro de status e mais recentes primeiro", async () => {
+    const draft = await makeArticle({ title: "Rascunho" });
+    const published = await makeArticle({ title: "Publicada", status: "publicada" });
 
     const all = await listArticlesForAdmin({});
     expect(all.map((a) => a.title)).toEqual(["Publicada", "Rascunho"]);
-    expect(all[0]).toMatchObject({ sectionName: "Clubes", status: "publicada" });
+    expect(all[0]).toMatchObject({ status: "publicada" });
     expect(all[0]).not.toHaveProperty("body");
 
     expect((await listArticlesForAdmin({ status: "rascunho" })).map((a) => a.id)).toEqual([draft.id]);

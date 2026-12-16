@@ -55,7 +55,6 @@ export default async function AdminArticlesPage({ searchParams }: PageProps<"/ad
         articles={articles.map((article) => ({
           id: article.id,
           title: article.title,
-          sectionName: article.sectionName,
           status: articleDisplayStatus(article.status, article.publishedAt, now),
           date: article.publishedAt ? formatPublicDate(article.publishedAt) : "—",
         }))}
