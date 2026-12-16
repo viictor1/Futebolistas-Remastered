@@ -1,0 +1,6 @@
+# Git hooks do projeto. Instalados automaticamente pelo `pnpm install` (script `prepare`).
+pre-commit:
+  commands:
+    gitleaks:
+      # Procura segredos só no que está staged. Achou algo, o commit é bloqueado.
+      run: pnpm --silent secrets:staged
