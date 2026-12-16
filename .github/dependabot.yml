@@ -7,7 +7,7 @@ updates:
     open-pull-requests-limit: 10
     ignore:
       # @types/node acompanha o runtime (Node 24.x); TS 7 quebra o typescript-eslint.
-      # Motivos no DECISIONS.md, seção "Verificação de segredos e CI".
+      # Motivos em docs/decisoes/verificacao-de-segredos-e-ci.md.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
       - dependency-name: "typescript"
