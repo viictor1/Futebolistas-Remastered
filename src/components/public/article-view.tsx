@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { formatPublicDate } from "@/lib/dates";
 
 export type ArticleViewData = {
@@ -7,8 +5,6 @@ export type ArticleViewData = {
   summary: string;
   coverUrl: string | null;
   publishedAt: Date;
-  sectionName: string;
-  sectionSlug: string;
   authorName: string;
 };
 
@@ -18,29 +14,26 @@ export type ArticleViewData = {
  */
 export function ArticleView({ article, bodyHtml }: { article: ArticleViewData; bodyHtml: string }) {
   return (
-    <article className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      <header className="flex flex-col gap-3">
-        <p className="text-sm font-medium uppercase tracking-wide text-neutral-500">
-          <Link href={`/secoes/${article.sectionSlug}`} className="hover:underline">
-            {article.sectionName}
-          </Link>
-        </p>
-        <h1 className="font-serif text-3xl font-bold leading-tight sm:text-4xl">{article.title}</h1>
-        <p className="text-lg text-neutral-700">{article.summary}</p>
-        <p className="text-sm text-neutral-500">
-          Por {article.authorName} ·{" "}
-          <time dateTime={article.publishedAt.toISOString()}>{formatPublicDate(article.publishedAt)}</time>
-        </p>
-      </header>
-
+    <article className="mx-auto flex w-full max-w-4xl flex-col bg-site-box shadow-[0_5px_10px_5px_rgba(0,0,0,0.1)] sm:flex-row">
       {article.coverUrl && (
-        <figure>
+        <figure className="flex-none sm:w-80">
           {/* eslint-disable-next-line @next/next/no-img-element -- next/image usa style inline, bloqueado pela CSP */}
-          <img src={article.coverUrl} alt="" className="w-full rounded object-cover" />
+          <img src={article.coverUrl} alt="" className="h-full w-full object-cover" />
         </figure>
       )}
 
-      <div className="article-body" dangerouslySetInnerHTML={{ __html: bodyHtml }} />
+      <div className="flex flex-1 flex-col gap-4 p-6 sm:p-8">
+        <header className="flex flex-col gap-2">
+          <h1 className="text-2xl font-bold leading-tight tracking-wide sm:text-3xl">{article.title}</h1>
+          <p className="text-lg text-site-text">{article.summary}</p>
+          <p className="text-sm text-site-text">
+            Por {article.authorName} ·{" "}
+            <time dateTime={article.publishedAt.toISOString()}>{formatPublicDate(article.publishedAt)}</time>
+          </p>
+        </header>
+
+        <div className="article-body" dangerouslySetInnerHTML={{ __html: bodyHtml }} />
+      </div>
     </article>
   );
 }

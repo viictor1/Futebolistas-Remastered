@@ -2,7 +2,7 @@
 
 import { useActionState, useState, type ReactNode } from "react";
 
-import { Button, Field, FormMessage, Input, Select, Textarea } from "@/components/ui/form";
+import { Button, Field, FormMessage, Input, Textarea } from "@/components/ui/form";
 import type { ActionState } from "@/server/actions/action-state";
 
 type Action = (state: ActionState, formData: FormData) => Promise<ActionState>;
@@ -13,7 +13,6 @@ export type ArticleFormValues = {
   slug: string;
   summary: string;
   body: string;
-  sectionId: string;
   coverUrl: string;
   /** Valor de datetime-local, no horário de Brasília. */
   publishedAt: string;
@@ -22,14 +21,12 @@ export type ArticleFormValues = {
 export function ArticleForm({
   action,
   previewAction,
-  sections,
   initial,
   submitLabel,
   coverField,
 }: {
   action: Action;
   previewAction: Action;
-  sections: { id: string; name: string }[];
   initial?: ArticleFormValues;
   submitLabel: string;
   /** Campo de capa (upload), injetado pela página para manter este formulário sem lógica de upload. */
@@ -88,41 +85,20 @@ export function ArticleForm({
         />
       </Field>
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field label="Seção" htmlFor="sectionId" errors={errors?.sectionId}>
-          <Select
-            id="sectionId"
-            name="sectionId"
-            required
-            defaultValue={initial?.sectionId ?? ""}
-            aria-invalid={!!errors?.sectionId}
-          >
-            <option value="" disabled>
-              Escolha uma seção
-            </option>
-            {sections.map((section) => (
-              <option key={section.id} value={section.id}>
-                {section.name}
-              </option>
-            ))}
-          </Select>
-        </Field>
-
-        <Field
-          label="Data de publicação (horário de Brasília)"
-          htmlFor="publishedAt"
-          errors={errors?.publishedAt}
-          hint="Opcional. Uma data no futuro agenda a publicação."
-        >
-          <Input
-            id="publishedAt"
-            name="publishedAt"
-            type="datetime-local"
-            defaultValue={initial?.publishedAt}
-            aria-invalid={!!errors?.publishedAt}
-          />
-        </Field>
-      </div>
+      <Field
+        label="Data de publicação (horário de Brasília)"
+        htmlFor="publishedAt"
+        errors={errors?.publishedAt}
+        hint="Opcional. Uma data no futuro agenda a publicação."
+      >
+        <Input
+          id="publishedAt"
+          name="publishedAt"
+          type="datetime-local"
+          defaultValue={initial?.publishedAt}
+          aria-invalid={!!errors?.publishedAt}
+        />
+      </Field>
 
       {coverField ?? <input type="hidden" name="coverUrl" value={initial?.coverUrl ?? ""} />}
       {errors?.coverUrl?.map((error) => (

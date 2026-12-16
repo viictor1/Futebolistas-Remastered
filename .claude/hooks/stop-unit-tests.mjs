@@ -5,9 +5,20 @@ import { bin, emit, readStdinJson, run, tail } from "./lib.mjs";
 const input = await readStdinJson();
 if (input.stop_hook_active) process.exit(0);
 
-// Mesmo conjunto do `pnpm test:unit`, chamando o Vitest direto (sem depender do shim do pnpm).
+// Só os testes afetados pelo que mudou desde o HEAD (Vitest resolve o grafo de módulos).
+// A suíte completa já roda no CI antes do merge; aqui o objetivo é não deixar o ciclo atual
+// quebrado, não repetir o que o CI já garante.
 // Reporter "dot": a saída traz só as falhas, sem a lista de todos os testes que passaram.
-const tests = run(bin("vitest"), ["run", "--project", "unit", "--project", "components", "--reporter=dot"]);
+const tests = run(bin("vitest"), [
+  "run",
+  "--changed",
+  "HEAD",
+  "--project",
+  "unit",
+  "--project",
+  "components",
+  "--reporter=dot",
+]);
 if (!tests.ok) {
   emit({
     decision: "block",

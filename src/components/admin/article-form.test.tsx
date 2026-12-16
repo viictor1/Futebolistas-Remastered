@@ -4,8 +4,6 @@ import { describe, expect, it, vi } from "vitest";
 
 import { ArticleForm } from "./article-form";
 
-const sections = [{ id: "s1", name: "Política" }];
-
 describe("ArticleForm", () => {
   it("pré-visualiza o corpo com o HTML devolvido pelo servidor", async () => {
     const user = userEvent.setup();
@@ -13,7 +11,7 @@ describe("ArticleForm", () => {
       ok: true as const,
       html: `<p><strong>${String(fd.get("body"))}</strong></p>`,
     }));
-    render(<ArticleForm action={vi.fn()} previewAction={preview} sections={sections} submitLabel="Salvar" />);
+    render(<ArticleForm action={vi.fn()} previewAction={preview} submitLabel="Salvar" />);
 
     await user.type(screen.getByLabelText("Corpo (Markdown)"), "Olá");
     await user.click(screen.getByRole("tab", { name: "Pré-visualizar" }));
@@ -32,17 +30,16 @@ describe("ArticleForm", () => {
       code: "UNAUTHORIZED" as const,
       error: "Sua sessão expirou.",
     }));
-    render(<ArticleForm action={vi.fn()} previewAction={preview} sections={sections} submitLabel="Salvar" />);
+    render(<ArticleForm action={vi.fn()} previewAction={preview} submitLabel="Salvar" />);
     await user.click(screen.getByRole("tab", { name: "Pré-visualizar" }));
     expect(await screen.findByText("Sua sessão expirou.")).toBeInTheDocument();
   });
 
-  it("lista as seções e preenche os valores iniciais", () => {
+  it("preenche os valores iniciais", () => {
     render(
       <ArticleForm
         action={vi.fn()}
         previewAction={vi.fn()}
-        sections={sections}
         submitLabel="Salvar"
         initial={{
           id: "a1",
@@ -50,14 +47,12 @@ describe("ArticleForm", () => {
           slug: "t",
           summary: "R",
           body: "C",
-          sectionId: "s1",
           coverUrl: "",
           publishedAt: "2026-12-16T10:30",
         }}
       />,
     );
     expect(screen.getByLabelText("Título")).toHaveValue("T");
-    expect(screen.getByLabelText("Seção")).toHaveValue("s1");
     expect(screen.getByLabelText(/Data de publicação/)).toHaveValue("2026-12-16T10:30");
   });
 });

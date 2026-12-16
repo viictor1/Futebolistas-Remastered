@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:unit": "vitest run --project unit --project components",
     "test:integration": "vitest run --project integration",
+    "test:integration:changed": "vitest run --project integration --changed HEAD",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "db:up": "docker compose up -d --wait",

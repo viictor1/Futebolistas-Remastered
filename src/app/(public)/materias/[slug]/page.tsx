@@ -29,7 +29,6 @@ export async function generateMetadata({ params }: PageProps<"/materias/[slug]">
       locale: "pt_BR",
       publishedTime: article.publishedAt.toISOString(),
       modifiedTime: article.updatedAt.toISOString(),
-      section: article.sectionName,
       authors: [article.authorName],
       images,
     },

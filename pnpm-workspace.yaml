@@ -3,3 +3,9 @@ allowBuilds:
   lefthook: false
   sharp: false
   unrs-resolver: false
+
+overrides:
+  # zod@<4.6.6 usado pelo @vercel/cli-config (dependência indireta do @vercel/blob, só para o
+  # login por OIDC da CLI da Vercel, não usado em tempo de execução) tem uma falha de exaustão
+  # de memória (GHSA-mrhx-c7xc-m3w5). Forçamos a mesma versão já usada pelo projeto.
+  zod@<4.6.6: ">=4.6.6"

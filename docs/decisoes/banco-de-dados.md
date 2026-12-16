@@ -15,8 +15,9 @@
   caminho esquecer de validar. A última regra também impede gravar o token puro por engano.
 - **Papel do usuário como enum com um único valor (`admin`).** Na segunda fase basta um
   `ALTER TYPE ... ADD VALUE` para incluir leitores, e o painel já confere o papel.
-- **Seção com `ON DELETE RESTRICT`.** Excluir uma seção que ainda tem matérias falha, em vez de
-  apagar matérias em cascata. A autora também é `RESTRICT`. Sessões são apagadas em cascata
+- **Seção com `ON DELETE RESTRICT`.** *Superada*: a tabela `sections` e a coluna
+  `articles.sectionId` foram removidas (ver `site-publico.md`), por fidelidade ao site original,
+  que nunca teve esse conceito. A autora continua `RESTRICT`. Sessões são apagadas em cascata
   com o usuário.
 - **Status da matéria em português** (`rascunho`, `publicada`), como pedido. Nomes de tabelas e
   colunas em inglês, como o resto do código.

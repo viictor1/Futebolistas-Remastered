@@ -9,10 +9,12 @@ import {
   updateArticleAction,
 } from "@/app/admin/actions/articles";
 import { getArticleForAdmin, listArticlesForAdmin } from "@/server/articles/service";
+import { getDb } from "@/server/db/client";
+import { articles } from "@/server/db/schema";
 import { SESSION_COOKIE_NAME } from "@/server/auth/cookie-config";
 import { createSession } from "@/server/auth/session";
 
-import { createArticle, createSection, createUser } from "../support/factories";
+import { createArticle, createUser } from "../support/factories";
 import { cookieJar, resetNextRequest } from "../support/next-headers-mock";
 import { expectRedirect } from "../support/next-mocks";
 
@@ -37,10 +39,9 @@ beforeEach(async () => {
 
 describe("actions de matérias", () => {
   it("cria rascunho com a autora da sessão e abre a edição", async () => {
-    const section = await createSection();
     const promise = createArticleAction(
       undefined,
-      form({ title: "Nova matéria", slug: "", summary: "R", body: "C", sectionId: section.id, coverUrl: "", publishedAt: "" }),
+      form({ title: "Nova matéria", slug: "", summary: "R", body: "C", coverUrl: "", publishedAt: "" }),
     );
     const error = await promise.catch((e: { digest?: string }) => e);
     const [article] = await listArticlesForAdmin({});
@@ -50,8 +51,7 @@ describe("actions de matérias", () => {
   });
 
   it("ignora campos que não estão no formulário (ex.: status, autora)", async () => {
-    const section = await createSection();
-    const fd = form({ title: "T", slug: "t", summary: "R", body: "C", sectionId: section.id, coverUrl: "", publishedAt: "" });
+    const fd = form({ title: "T", slug: "t", summary: "R", body: "C", coverUrl: "", publishedAt: "" });
     fd.set("status", "publicada");
     fd.set("authorId", "00000000-0000-4000-8000-000000000000");
     await createArticleAction(undefined, fd).catch(() => {});
@@ -63,7 +63,7 @@ describe("actions de matérias", () => {
     const article = await createArticle({ authorId });
     const saved = await updateArticleAction(
       undefined,
-      form({ id: article.id, title: "Editada", slug: article.slug, summary: "R", body: "C", sectionId: article.sectionId, coverUrl: "", publishedAt: "" }),
+      form({ id: article.id, title: "Editada", slug: article.slug, summary: "R", body: "C", coverUrl: "", publishedAt: "" }),
     );
     expect(saved).toEqual({ ok: true, message: "Matéria salva." });
 
@@ -76,6 +76,25 @@ describe("actions de matérias", () => {
     expect(await deleteArticleAction(undefined, form({ id: article.id }))).toMatchObject({ ok: false, code: "INVALID" });
     await expectRedirect(deleteArticleAction(undefined, form({ id: article.id, confirmacao: "excluir" })), "/admin");
     expect(await getArticleForAdmin(article.id)).toBeNull();
+  });
+
+  it("grava e lê literalmente título/corpo com metacaracteres de SQL, sem afetar a tabela", async () => {
+    const hostile = "'; DROP TABLE articles;-- $1";
+    const promise = createArticleAction(
+      undefined,
+      form({ title: hostile, slug: "", summary: hostile, body: hostile, coverUrl: "", publishedAt: "" }),
+    );
+    await promise.catch(() => {});
+
+    const [article] = await listArticlesForAdmin({});
+    expect(article?.title).toBe(hostile);
+
+    const full = await getArticleForAdmin(article!.id);
+    expect(full?.summary).toBe(hostile);
+    expect(full?.body).toBe(hostile);
+
+    const rows = await getDb().select().from(articles);
+    expect(rows).toHaveLength(1);
   });
 
   it("pré-visualiza o Markdown já sanitizado", async () => {

@@ -23,9 +23,6 @@ export function AdminShell({
             <Link href="/admin" className="hover:underline">
               Matérias
             </Link>
-            <Link href="/admin/secoes" className="hover:underline">
-              Seções
-            </Link>
             <Link href="/" className="hover:underline">
               Ver site
             </Link>
