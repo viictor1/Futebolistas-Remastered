@@ -30,6 +30,25 @@ test("páginas públicas e do painel trazem os cabeçalhos de segurança", async
   }
 });
 
+test("os scripts do Next rodam sob a CSP, sem violação", async ({ page }) => {
+  const violations: string[] = [];
+  page.on("console", (message) => {
+    if (message.text().toLowerCase().includes("content security policy")) {
+      violations.push(message.text());
+    }
+  });
+
+  for (const path of ["/", "/admin/login"]) {
+    await page.goto(path);
+    // `self.__next_f` só existe se os scripts inline do Next receberam o nonce e rodaram.
+    await expect
+      .poll(() => page.evaluate(() => Array.isArray((self as { __next_f?: unknown }).__next_f)))
+      .toBe(true);
+  }
+
+  expect(violations).toEqual([]);
+});
+
 test("o nonce muda a cada requisição e não há violação de CSP ao navegar", async ({ page }) => {
   const violations: string[] = [];
   page.on("console", (message) => {

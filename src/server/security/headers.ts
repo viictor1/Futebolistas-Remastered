@@ -6,7 +6,7 @@ type Options = { nonce: string; isDev: boolean };
  * `'unsafe-eval'` só em desenvolvimento: o React usa `eval` para reconstruir stack traces no
  * navegador, e não é necessário em produção.
  */
-export function securityHeaders({ nonce, isDev }: Options): Record<string, string> {
+export function securityHeaders({ nonce, isDev }: Options) {
   const csp = [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,

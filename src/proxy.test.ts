@@ -41,6 +41,13 @@ describe("proxy: cabeçalhos de segurança", () => {
     expect(first).toBeDefined();
     expect(first).not.toBe(second);
   });
+
+  it("repassa a mesma CSP na requisição, de onde o Next tira o nonce dos scripts que injeta", () => {
+    const response = proxy(request("/"));
+    const csp = response.headers.get("Content-Security-Policy");
+
+    expect(response.headers.get("x-middleware-request-content-security-policy")).toBe(csp);
+  });
 });
 
 describe("proxy: renovação do cookie de sessão", () => {
