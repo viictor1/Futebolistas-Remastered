@@ -4,6 +4,7 @@ import path from "node:path";
 import { sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import * as articleActions from "@/app/admin/actions/articles";
 import * as sectionActions from "@/app/admin/actions/sections";
 import { SESSION_COOKIE_NAME } from "@/server/auth/cookie-config";
 import { login } from "@/server/auth/login";
@@ -19,6 +20,7 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), refresh: vi.fn() }));
 
 /** Todos os módulos de Server Actions do painel. O login/logout (auth.ts) fica de fora. */
 const PANEL_ACTION_MODULES: Record<string, Record<string, unknown>> = {
+  "articles.ts": articleActions,
   "sections.ts": sectionActions,
 };
 
@@ -27,18 +29,27 @@ type Action = (state: unknown, formData: FormData) => Promise<unknown>;
 const actions = Object.entries(PANEL_ACTION_MODULES).flatMap(([file, mod]) =>
   Object.entries(mod)
     .filter(([, value]) => typeof value === "function")
-    .map(([name, fn]) => ({ label: `${file} › ${name}`, fn: fn as Action })),
+    .map(([name, fn]) => ({ label: `${file} › ${name}`, file, fn: fn as Action })),
 );
 
-/** Formulário "válido" com todos os campos que as actions usam, para que só a sessão impeça a ação. */
-async function fullForm() {
+/**
+ * Formulário "válido" com todos os campos que as actions usam, para que só a sessão impeça a
+ * ação. O `id` aponta para uma seção ou para uma matéria, conforme o módulo.
+ */
+async function fullForm(file: string) {
   const article = await createArticle({ status: "rascunho" });
   const fd = new FormData();
   const fields: Record<string, string> = {
-    id: article.sectionId,
+    id: file === "sections.ts" ? article.sectionId : article.id,
     name: "Seção invasora",
-    slug: "secao-invasora",
+    title: "Matéria invasora",
+    slug: "invasora",
     description: "x",
+    summary: "x",
+    body: "x",
+    sectionId: article.sectionId,
+    coverUrl: "",
+    publishedAt: "",
     confirmacao: "excluir",
   };
   for (const [k, v] of Object.entries(fields)) fd.set(k, v);
@@ -85,9 +96,9 @@ describe("autorização das Server Actions do painel", () => {
 
   for (const [stateName, arrange] of Object.entries(states)) {
     describe(stateName, () => {
-      for (const { label, fn } of actions) {
+      for (const { label, file, fn } of actions) {
         it(`${label} devolve não autorizado e não muda nada`, async () => {
-          const form = await fullForm();
+          const form = await fullForm(file);
           await arrange();
           const before = await snapshot();
           await expect(fn(undefined, form)).resolves.toEqual(UNAUTHORIZED);
@@ -101,9 +112,9 @@ describe("autorização das Server Actions do painel", () => {
     await createUser();
     const result = await login({ email: ADMIN_EMAIL, password: ADMIN_PASSWORD, ip: "203.0.113.71" });
     if (!result.ok) throw new Error("login de teste falhou");
-    for (const { label, fn } of actions) {
+    for (const { label, file, fn } of actions) {
       cookieJar.set(SESSION_COOKIE_NAME, result.token);
-      const form = await fullForm();
+      const form = await fullForm(file);
       const outcome = await fn(undefined, form).catch((e: unknown) => e);
       expect(outcome, label).not.toEqual(UNAUTHORIZED);
     }

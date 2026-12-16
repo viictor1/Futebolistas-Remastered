@@ -2,7 +2,7 @@ import type { FieldErrors, ServiceResult } from "@/server/result";
 
 /** Estado devolvido pelas Server Actions do painel aos formulários (useActionState). */
 export type ActionState =
-  | { ok: true; message?: string }
+  | { ok: true; message?: string; html?: string }
   | {
       ok: false;
       code: "UNAUTHORIZED" | "INVALID" | "NOT_FOUND" | "CONFLICT" | "INTERNAL";

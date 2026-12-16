@@ -31,6 +31,8 @@ const guardCases = [
   ["Read", { file_path: `${DOT_ENV}.local` }, true],
   ["Edit", { file_path: `${DOT_ENV}.production` }, true],
   ["Write", { file_path: "certs/server.pem" }, true],
+  ["Read", { file_path: "certs/server.key" }, true],
+  ["Bash", { command: "cat certs/server.pem" }, true],
   ["Read", { file_path: ".vercel/project.json" }, true],
   ["Grep", { pattern: "x", glob: `${DOT_ENV}*` }, true],
   ["Bash", { command: `cat ${DOT_ENV}` }, true],
