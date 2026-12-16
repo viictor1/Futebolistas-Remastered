@@ -1,11 +1,21 @@
 import type { Metadata } from "next";
 
+import { getEnv } from "@/server/env";
+
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: { default: "Futebolistas", template: "%s | Futebolistas" },
-  description: "Jornalismo sobre a política do futebol feminino brasileiro.",
-};
+// Todas as páginas são renderizadas por requisição: a CSP usa um nonce novo a cada resposta,
+// e matérias agendadas precisam aparecer na hora certa (ver DECISIONS.md).
+export const dynamic = "force-dynamic";
+
+export function generateMetadata(): Metadata {
+  return {
+    metadataBase: new URL(getEnv().APP_URL),
+    title: { default: "Futebolistas", template: "%s | Futebolistas" },
+    description: "Jornalismo sobre a política do futebol feminino brasileiro.",
+    openGraph: { siteName: "Futebolistas", locale: "pt_BR", type: "website" },
+  };
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

@@ -1,11 +1,12 @@
-import Link from "next/link";
+import { ArticleList } from "@/components/public/article-card";
+import { listLatestPublished } from "@/server/articles/public";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const articles = await listLatestPublished();
   return (
-    <header className="border-b border-neutral-200 px-4 py-4">
-      <Link href="/" className="font-serif text-2xl font-bold">
-        Futebolistas
-      </Link>
-    </header>
+    <div className="flex flex-col gap-8">
+      <h1 className="sr-only">Matérias mais recentes</h1>
+      <ArticleList articles={articles} />
+    </div>
   );
 }
