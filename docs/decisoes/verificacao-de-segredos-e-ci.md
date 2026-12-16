@@ -28,6 +28,12 @@
   TS 7.1 estável (issue typescript-eslint#10940). Ficar no 5.x é a opção mais simples: o TS 7 ao
   lado do 6, como a doc do Next sugere, traria dois compiladores para ganhar só velocidade num
   typecheck de cerca de 1 s.
+- **`pnpm audit --prod --audit-level=high` no job de lint/typecheck.** Só dependências de
+  produção, falhas de severidade alta ou crítica. Uma vulnerabilidade real apareceu assim que o
+  passo foi adicionado: `zod < 4.6.6` (GHSA-mrhx-c7xc-m3w5) vinha por
+  `@vercel/blob > @vercel/oidc > @vercel/cli-config`, código só do login por OIDC da CLI da
+  Vercel, nunca executado por este app. Resolvido com um `overrides` no `pnpm-workspace.yaml`
+  forçando a mesma versão de `zod` já usada diretamente pelo projeto, em vez de ignorar o aviso.
 - **O banco e2e é preparado no comando do `webServer`, não num `globalSetup`.** O Playwright
   sobe o `webServer` antes do `globalSetup`; no CI o banco começa vazio, a home respondia 500 e o
   servidor nunca ficava pronto (issue #10). Localmente passava porque o banco guardava as tabelas
