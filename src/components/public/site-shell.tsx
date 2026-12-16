@@ -7,19 +7,17 @@ export function SiteShell({ children }: { children: ReactNode }) {
   return (
     <div className={`${poppins.variable} ${bebasNeue.variable} ${poppins.className} flex min-h-full flex-1 flex-col bg-site-bg`}>
       <header>
-        <div className="relative px-4 pb-2 pt-5 sm:px-8">
-          <div className="absolute right-4 top-0 flex flex-col items-end gap-2 sm:right-8">
-            <div className="h-[110px] w-[10px] bg-black" />
-            <p className="w-[170px] text-right text-sm font-bold leading-tight">
-              SITE FOCADO NO
-              <br />
-              FUTEBOL FEMININO
-            </p>
+        <div className="px-4 pb-2 pt-5 sm:px-8">
+          <div className="flex items-start justify-between gap-4">
+            <Link href="/" className="inline-block">
+              <p className="text-lg font-semibold tracking-wide underline">ELAS NO CAMPO</p>
+              <p className={`${bebasNeue.className} text-6xl leading-none sm:text-7xl`}>FUTEBOLISTAS</p>
+            </Link>
+            <div className="flex flex-col items-end gap-2 pt-1">
+              <div className="h-[60px] w-[10px] bg-black sm:h-[70px]" />
+              <p className="w-[170px] text-right text-sm font-bold leading-tight">FUTEBOL FEMININO</p>
+            </div>
           </div>
-          <Link href="/" className="inline-block">
-            <p className="text-lg font-semibold tracking-wide underline">ELAS NO CAMPO</p>
-            <p className={`${bebasNeue.className} text-6xl leading-none sm:text-7xl`}>FUTEBOLISTAS</p>
-          </Link>
           <hr className="mt-2 border-black" style={{ borderTopWidth: 3 }} />
         </div>
         <nav className="bg-site-stripe">
@@ -39,7 +37,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       </header>
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">{children}</main>
       <footer className="bg-site-stripe">
-        <div className="mx-auto max-w-5xl px-4 py-6 text-sm text-white/70">
+        <div className="mx-auto max-w-5xl px-4 py-6 text-center text-sm text-white/70">
           Futebolistas · Jornalismo sobre a política do futebol feminino brasileiro.
         </div>
       </footer>
