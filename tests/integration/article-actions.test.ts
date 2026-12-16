@@ -9,6 +9,8 @@ import {
   updateArticleAction,
 } from "@/app/admin/actions/articles";
 import { getArticleForAdmin, listArticlesForAdmin } from "@/server/articles/service";
+import { getDb } from "@/server/db/client";
+import { articles } from "@/server/db/schema";
 import { SESSION_COOKIE_NAME } from "@/server/auth/cookie-config";
 import { createSession } from "@/server/auth/session";
 
@@ -74,6 +76,25 @@ describe("actions de matérias", () => {
     expect(await deleteArticleAction(undefined, form({ id: article.id }))).toMatchObject({ ok: false, code: "INVALID" });
     await expectRedirect(deleteArticleAction(undefined, form({ id: article.id, confirmacao: "excluir" })), "/admin");
     expect(await getArticleForAdmin(article.id)).toBeNull();
+  });
+
+  it("grava e lê literalmente título/corpo com metacaracteres de SQL, sem afetar a tabela", async () => {
+    const hostile = "'; DROP TABLE articles;-- $1";
+    const promise = createArticleAction(
+      undefined,
+      form({ title: hostile, slug: "", summary: hostile, body: hostile, coverUrl: "", publishedAt: "" }),
+    );
+    await promise.catch(() => {});
+
+    const [article] = await listArticlesForAdmin({});
+    expect(article?.title).toBe(hostile);
+
+    const full = await getArticleForAdmin(article!.id);
+    expect(full?.summary).toBe(hostile);
+    expect(full?.body).toBe(hostile);
+
+    const rows = await getDb().select().from(articles);
+    expect(rows).toHaveLength(1);
   });
 
   it("pré-visualiza o Markdown já sanitizado", async () => {
