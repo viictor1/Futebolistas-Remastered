@@ -28,7 +28,7 @@ test("matéria só aparece para leitores depois de publicada", async ({ page, br
 
   await reader.goto("/");
   await expect(reader.getByText(TITLE)).toBeVisible();
-  await reader.getByRole("link", { name: "Ler Mais" }).click();
+  await reader.getByRole("link", { name: TITLE }).click();
   await expect(reader).toHaveURL(new RegExp(`/materias/${SLUG}$`));
   await expect(reader.getByRole("heading", { level: 1 })).toHaveText(TITLE);
   await expect(reader.getByText("negrito", { exact: true })).toBeVisible();
