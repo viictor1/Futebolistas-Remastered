@@ -18,6 +18,17 @@
 - **`sitemap.xml` e `robots.txt` gerados pelo Next**, a partir das mesmas consultas públicas. O
   `robots.txt` só pede que robôs evitem `/admin` e `/api/`; a proteção real continua sendo a
   sessão (e o `noindex` do painel).
+- **Mobile-first nos componentes públicos.** O enfeite do cabeçalho ("FUTEBOL FEMININO") só
+  aparece do `sm` para cima (`hidden sm:flex`), porque sua largura fixa (`w-[170px]`) ao lado do
+  logo em `text-6xl` estourava a largura da tela no celular e causava rolagem horizontal. O card
+  do carrossel ocupa 85% da largura da tela no celular (`w-[85%] sm:w-64`), com a ponta do
+  próximo card aparecendo, e a capa preenche a largura do card (`object-cover`) em vez do
+  quadradinho central do desktop (`object-contain`).
+- **Tema claro forçado** (`colorScheme: "only light"` no `viewport` do layout raiz, mais
+  `color-scheme: only light` em `globals.css`), contra o escurecimento automático que o
+  navegador do celular aplica por cima da paleta clara do site. O Samsung Internet com
+  "escurecer sites" ligado pode ignorar essa declaração; é uma limitação conhecida, sem solução
+  no lado do site.
 - **Cabeçalhos de segurança no proxy** (`src/server/security/headers.ts`), aplicados a toda
   resposta: CSP com nonce por requisição (`script-src`/`style-src` com `'nonce-…'` e
   `'strict-dynamic'`, sem `unsafe-inline`; `'unsafe-eval'` só em desenvolvimento, que o React

@@ -1,8 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 
 import { getEnv } from "@/server/env";
 
 import "./globals.css";
+
+// Força o tema claro mesmo com o modo escuro do navegador/celular ligado (ver docs/decisoes/site-publico.md).
+export const viewport: Viewport = { colorScheme: "only light" };
 
 // Todas as páginas são renderizadas por requisição: a CSP usa um nonce novo a cada resposta,
 // e matérias agendadas precisam aparecer na hora certa (ver DECISIONS.md).
