@@ -1,7 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { ArticleCard } from "./article-card";
 import { ArticleView } from "./article-view";
 
 const XSS_TITLE = '<img src=x onerror="alert(1)">Título';
@@ -40,13 +39,9 @@ describe("ArticleView", () => {
     const { container } = render(<ArticleView article={{ ...article, coverUrl: null }} bodyHtml="" />);
     expect(container.querySelector("figure")).toBeNull();
   });
-});
 
-describe("ArticleCard", () => {
-  it("mostra o título com escape e o link 'Ler Mais' leva para a matéria", () => {
-    const { container } = render(<ArticleCard article={article} />);
-    expect(screen.getByText(XSS_TITLE)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Ler Mais" })).toHaveAttribute("href", "/materias/materia");
-    expect(container.querySelector("img[onerror]")).toBeNull();
+  it("tem um link de volta para a lista de matérias", () => {
+    render(<ArticleView article={article} bodyHtml="" />);
+    expect(screen.getByRole("link", { name: "← Todas as matérias" })).toHaveAttribute("href", "/");
   });
 });

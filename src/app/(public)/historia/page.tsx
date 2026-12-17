@@ -16,25 +16,29 @@ const GALLERY = [
 
 export default function HistoriaPage() {
   return (
-    <div className="flex flex-col gap-10">
-      <h1 className="text-center text-3xl font-bold tracking-wide text-site-text">HISTÓRIA</h1>
+    <div className="mx-auto flex max-w-3xl flex-col gap-12">
+      <h1 className="text-balance font-serif text-4xl font-semibold leading-tight sm:text-5xl">História</h1>
 
-      <ul className="flex gap-5 overflow-x-auto pb-2">
+      <ul className="grid grid-cols-2 gap-6 sm:grid-cols-3">
         {GALLERY.map((item) => (
-          <li key={item.file} className="flex-none">
-            <figure className="flex w-56 flex-col items-center gap-2 bg-white p-4 shadow-[0_5px_10px_rgba(0,0,0,0.1)]">
+          <li key={item.file}>
+            <figure className="flex flex-col gap-2">
               {/* eslint-disable-next-line @next/next/no-img-element -- next/image usa style inline, bloqueado pela CSP */}
-              <img src={`/historia/${item.file}.webp`} alt={item.alt} className="h-40 w-full object-contain" />
-              <figcaption className="text-sm text-site-text">Fonte: {item.source}</figcaption>
+              <img
+                src={`/historia/${item.file}.webp`}
+                alt={item.alt}
+                className="aspect-[3/2] w-full border border-rule object-contain"
+              />
+              <figcaption className="font-sans text-xs text-muted">Fonte: {item.source}</figcaption>
             </figure>
           </li>
         ))}
       </ul>
 
-      <article className="mx-auto flex max-w-3xl flex-col gap-4 bg-site-box p-6 shadow-[0_5px_10px_5px_rgba(0,0,0,0.1)] sm:p-8">
-        <h2 className="text-lg font-bold tracking-wide">A HISTÓRIA DA MULHER NA SOCIEDADE DO ESPORTE</h2>
+      <article className="article-body">
+        <h2>A história da mulher na sociedade do esporte</h2>
 
-        <p className="text-justify text-sm">
+        <p>
           Ao decorrer das décadas a função social da mulher na sociedade teve vários significados e muitos
           fundamentados em preconceitos. O esporte reflete em cada década a função atual desse gênero como um
           espelho, então tudo que ia contra a sua imagem era visto como anormal e era oprimido. No início do século
@@ -43,7 +47,7 @@ export default function HistoriaPage() {
           manutenção.
         </p>
 
-        <blockquote className="text-justify text-sm italic">
+        <blockquote>
           Mesmo no Brasil recente, existiam diferenças entre homem e mulher, relacionando sua submissão a sua
           estrutura física e biológica. Se a diferença entre gêneros era voltada para a relação
           anatômico-fisiológica, o sexo político-ideológico vai comandar a oposição e a descontinuidade sexual do
@@ -52,14 +56,14 @@ export default function HistoriaPage() {
           individualista e imperialista existente, também, nos países europeus. (SILVA et al., 2006, p. 8)
         </blockquote>
 
-        <p className="text-justify text-sm">
+        <p>
           Muitos dos problemas e dificuldades que as mulheres no âmbito esportivo (e não apenas nele) tiveram nessa
           época, vem diretamente do papel social masculino e feminino no Brasil. Não só essa função social foi a
           raiz do preconceito, mas também, o principal motor e a principal justificativa até hoje de toda a
           história da modalidade feminina ser prejudicada e menosprezada.
         </p>
 
-        <blockquote className="text-justify text-sm italic">
+        <blockquote>
           Nele a mulher devia gerir a casa, tê-la limpa, cuidar do esposo e dos filhos, ser recatada, ir à missa e
           ser decente. A sexualidade e a fertilidade femininas eram vistas como uma ameaça à honra e um perigo,
           requerendo o controle do homem. A vergonha era interpretada como um código moral que sancionava a
@@ -67,7 +71,7 @@ export default function HistoriaPage() {
           retaliar esse comportamento com o objetivo de recuperar a honra. (SILVA et al., 2006, p. 9)
         </blockquote>
 
-        <p className="text-justify text-sm">
+        <p>
           No começo (deixando claro que, esse começo em si não se dá exatamente quando a mulher começou a se
           entender nos esportes, mas sim quando a história começou a datar esses feitos, conforme Goellner (2004,
           p. 4) “(...) o fato de não terem muita visibilidade quando comparado aos homens, não significa afirmar
@@ -78,7 +82,7 @@ export default function HistoriaPage() {
           seus corpos e sua mentalidade, não era algo que os agradavam.
         </p>
 
-        <p className="text-justify text-sm">
+        <p>
           O principal motivo do desagrado se deu pela visão &quot;masculinizada&quot; que os esportes tinham, como
           forma de os homens se afirmarem. Como a mulher era vista como algo delicado, belo e feminino, não poderia
           ser associada a atividades que iriam deixar seu corpo mais forte, que iria propor contato físico e que ia
@@ -88,7 +92,7 @@ export default function HistoriaPage() {
           impediu essa imagem imposta portanto ser desconstituída (GOELLNER; KESSLER, 2013).
         </p>
 
-        <blockquote className="text-justify text-sm italic">
+        <blockquote>
           O esporte também é lugar para afirmações de hierarquias sociais, segundo Goellner e Kessler (2013, p. 34)
           “(...) construção cultural à qual se agregam discursos, valores e práticas que acabam marcando
           representações de feminilidades e masculinidades que definem, também, posições sociais&quot;. E a
@@ -101,7 +105,7 @@ export default function HistoriaPage() {
           telespectadoras acompanhadas de seus maridos e filhos; mas, ainda assim, estavam lá.
         </blockquote>
 
-        <blockquote className="text-justify text-sm italic">
+        <blockquote>
           Nas primeiras décadas do século XX aconteceu uma maior inserção das mulheres no campo do esporte, seja nas
           dimensões do lazer, da educação escolar e da competição. É nesse período também, que a ginástica adquire
           importância na escola como uma forma de educação do corpo feminino. Considerada de natureza frágil, à
@@ -110,7 +114,7 @@ export default function HistoriaPage() {
           primeira função de toda a mulher. (GOELLNER, 2004, p. 5)
         </blockquote>
 
-        <p className="text-justify text-sm">
+        <p>
           Mesmo com tais justificativas de maternidade e também da superioridade de um sexo sobre outro, a mulher ao
           redor do tempo não deixou de praticar futebol, conseguindo enfrentar estes discursos (mas que hoje, mesmo
           raramente, vemos sendo usados) (GOELLNER; KESSLER, 2013). Mediante a essas falas e as crenças nelas, o
@@ -121,7 +125,7 @@ export default function HistoriaPage() {
           do Brasil e do mundo.
         </p>
 
-        <blockquote className="text-justify text-sm italic">
+        <blockquote>
           No campo esportivo, esse retrocesso se fez notório, por exemplo, na elaboração do Decreto-Lei n. 3.199, do
           Conselho Nacional de Desportos, de 14 de abril de 1941, que oficializou a interdição de mulheres em
           algumas modalidades, tais como as lutas, o boxe, o salto com vara, o salto triplo, o decatlo e o pentatlo.
@@ -131,7 +135,7 @@ export default function HistoriaPage() {
           (GOELLNER; KESSLER, 2013, p. 35)
         </blockquote>
 
-        <p className="text-justify text-sm">
+        <p>
           Posteriormente, em 1970, quando os movimentos feminista ganhavam força cada vez mais, foi finalmente o fim
           dessa repressão às mulheres em forma de lei. Mas, com o futebol feminino crescendo, jogos e campeonatos
           acontecendo, as mulheres não deixaram de ser vítimas desse preconceito que perdura há anos. Para serem
@@ -141,7 +145,7 @@ export default function HistoriaPage() {
           somente aos seus corpos e como eles se apresentavam para a mídia (GOELLNER, 2005).
         </p>
 
-        <p className="text-justify text-sm">
+        <p>
           Mesmo com tais problemas (que ainda se mantém) o futebol protagonizado por mulheres continuou crescendo no
           Brasil, criando suas raízes e tomando seu lugar de direito, com atletas prestigiadas como Sissi, Formiga e
           Marta, com participações em campeonatos, copas e olimpíadas, com mulheres ocupando lugares nas
@@ -150,7 +154,7 @@ export default function HistoriaPage() {
           que essas diferenças estão sendo cada vez mais questionadas.
         </p>
 
-        <blockquote className="text-justify text-sm italic">
+        <blockquote>
           Enfim, em se tratando de um país como o Brasil, onde o futebol é discursivamente incorporado à identidade
           nacional, torna-se necessário pensar, o quanto este ainda é, para as mulheres, um espaço não apenas a
           conquistar mas, sobretudo, a ressignificar alguns dos sentidos que a ele estão incorporados de forma a
