@@ -29,11 +29,16 @@ describe("redact", () => {
 describe("logError", () => {
   it("registra contexto e erro sem dados sensíveis", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
-    logError("salvar matéria", new Error("falhou em postgres://u:p@h/db"), { token: "abc", id: "1" });
+    logError("salvar matéria", new Error("falhou em postgres://usuario:senha-url-7b2e@host/db"), {
+      token: "tok-secreto-9f3c",
+      id: "1",
+    });
     const logged = String(spy.mock.calls[0]?.[0]);
     expect(logged).toContain("salvar matéria");
     expect(logged).toContain('"id":"1"');
-    expect(logged).not.toContain("abc");
-    expect(logged).not.toContain("u:p@");
+    expect(logged).toContain('"token":"[removido]"');
+    expect(logged).toContain("postgres://usuario:[removido]@host/db");
+    expect(logged).not.toContain("tok-secreto-9f3c");
+    expect(logged).not.toContain("senha-url-7b2e");
   });
 });
