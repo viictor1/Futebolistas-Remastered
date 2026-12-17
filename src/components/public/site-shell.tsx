@@ -21,7 +21,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       </header>
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-8 sm:py-14">{children}</main>
       <footer className="border-t border-rule">
-        <div className="mx-auto max-w-6xl px-4 py-6 font-sans text-sm text-muted sm:px-8">
+        <div className="mx-auto max-w-6xl px-4 py-6 text-center font-sans text-sm text-muted sm:px-8">
           Futebolistas · Jornalismo sobre a política do futebol feminino brasileiro ·{" "}
           {new Date().getFullYear()}
         </div>
