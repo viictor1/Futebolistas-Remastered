@@ -9,11 +9,11 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <header>
         <div className="px-4 pb-2 pt-5 sm:px-8">
           <div className="flex items-start justify-between gap-4">
-            <Link href="/" className="inline-block">
+            <Link href="/" className="inline-block min-w-0">
               <p className="text-lg font-semibold tracking-wide underline">ELAS NO CAMPO</p>
               <p className={`${bebasNeue.className} text-6xl leading-none sm:text-7xl`}>FUTEBOLISTAS</p>
             </Link>
-            <div className="flex flex-col items-end gap-2 pt-1">
+            <div className="hidden flex-col items-end gap-2 pt-1 sm:flex">
               <div className="h-[60px] w-[10px] bg-black sm:h-[70px]" />
               <p className="w-[170px] text-right text-sm font-bold leading-tight">FUTEBOL FEMININO</p>
             </div>
@@ -35,7 +35,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           </ul>
         </nav>
       </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">{children}</main>
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-10">{children}</main>
       <footer className="bg-site-stripe">
         <div className="mx-auto max-w-5xl px-4 py-6 text-center text-sm text-white/70">
           Futebolistas · Jornalismo sobre a política do futebol feminino brasileiro.
