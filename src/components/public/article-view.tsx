@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { formatPublicDate } from "@/lib/dates";
 
 export type ArticleViewData = {
@@ -14,26 +16,33 @@ export type ArticleViewData = {
  */
 export function ArticleView({ article, bodyHtml }: { article: ArticleViewData; bodyHtml: string }) {
   return (
-    <article className="mx-auto flex w-full max-w-4xl flex-col bg-site-box shadow-[0_5px_10px_5px_rgba(0,0,0,0.1)] sm:flex-row">
+    <article className="mx-auto flex max-w-3xl flex-col gap-8">
+      <header className="flex flex-col gap-4">
+        <p className="font-sans text-sm uppercase tracking-wide text-accent">
+          <time dateTime={article.publishedAt.toISOString()}>{formatPublicDate(article.publishedAt)}</time>
+          {" · "}
+          {article.authorName}
+        </p>
+        <h1 className="text-balance font-serif text-4xl font-semibold leading-tight sm:text-5xl">
+          {article.title}
+        </h1>
+        <p className="text-pretty font-sans text-lg text-muted">{article.summary}</p>
+      </header>
+
       {article.coverUrl && (
-        <figure className="flex-none sm:w-80">
+        <figure className="-mx-4 sm:mx-0">
           {/* eslint-disable-next-line @next/next/no-img-element -- next/image usa style inline, bloqueado pela CSP */}
-          <img src={article.coverUrl} alt="" className="h-full w-full object-cover" />
+          <img src={article.coverUrl} alt="" className="aspect-video w-full object-cover" />
         </figure>
       )}
 
-      <div className="flex flex-1 flex-col gap-4 p-6 sm:p-8">
-        <header className="flex flex-col gap-2">
-          <h1 className="text-2xl font-bold leading-tight tracking-wide sm:text-3xl">{article.title}</h1>
-          <p className="text-lg text-site-text">{article.summary}</p>
-          <p className="text-sm text-site-text">
-            Por {article.authorName} ·{" "}
-            <time dateTime={article.publishedAt.toISOString()}>{formatPublicDate(article.publishedAt)}</time>
-          </p>
-        </header>
-
+      <div className="mx-auto w-full max-w-[68ch]">
         <div className="article-body" dangerouslySetInnerHTML={{ __html: bodyHtml }} />
       </div>
+
+      <Link href="/" className="font-sans text-sm text-accent underline underline-offset-2">
+        ← Todas as matérias
+      </Link>
     </article>
   );
 }

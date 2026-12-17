@@ -5,13 +5,80 @@
 }
 
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
-    sans-serif;
-  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
 
-  /* Paleta do site público, fiel ao Futebolistas original (ver docs/decisoes/site-publico.md). */
-  --color-site-bg: #f2f2f2;
-  --color-site-text: #696868;
-  --color-site-box: #f4f1f1;
-  --color-site-stripe: #030303;
+  /* Paleta editorial do site público (ver docs/decisoes/site-publico.md). */
+  --color-paper: #faf8f4;
+  --color-ink: #141414;
+  --color-muted: #5c5a56;
+  --color-rule: #e4e0d8;
+  --color-accent: #0b6b3a;
+}
+
+@layer components {
+  .article-body {
+    @apply text-ink;
+  }
+
+  .article-body h2 {
+    @apply mt-10 font-serif text-2xl font-semibold text-ink first:mt-0;
+  }
+
+  .article-body h3 {
+    @apply mt-8 font-serif text-xl font-semibold text-ink;
+  }
+
+  .article-body p {
+    @apply mt-5 text-lg leading-[1.7] first:mt-0;
+  }
+
+  .article-body a {
+    @apply text-accent underline underline-offset-2;
+  }
+
+  .article-body strong {
+    @apply font-semibold;
+  }
+
+  .article-body em {
+    @apply italic;
+  }
+
+  .article-body blockquote {
+    @apply mt-6 border-l-2 border-rule pl-5 italic text-muted;
+  }
+
+  .article-body ul {
+    @apply mt-5 list-disc pl-6;
+  }
+
+  .article-body ol {
+    @apply mt-5 list-decimal pl-6;
+  }
+
+  .article-body li + li {
+    @apply mt-2;
+  }
+
+  .article-body img {
+    @apply mt-6 w-full;
+  }
+
+  .article-body hr {
+    @apply mt-10 border-rule;
+  }
+
+  .article-body code {
+    @apply rounded bg-rule/40 px-1.5 py-0.5 font-mono text-[0.9em];
+  }
+
+  .article-body pre {
+    @apply mt-6 overflow-x-auto rounded bg-ink p-4 text-sm text-paper;
+  }
+
+  .article-body pre code {
+    @apply bg-transparent p-0;
+  }
 }

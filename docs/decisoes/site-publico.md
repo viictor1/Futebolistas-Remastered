@@ -18,12 +18,22 @@
 - **`sitemap.xml` e `robots.txt` gerados pelo Next**, a partir das mesmas consultas públicas. O
   `robots.txt` só pede que robôs evitem `/admin` e `/api/`; a proteção real continua sendo a
   sessão (e o `noindex` do painel).
-- **Mobile-first nos componentes públicos.** O enfeite do cabeçalho ("FUTEBOL FEMININO") só
-  aparece do `sm` para cima (`hidden sm:flex`), porque sua largura fixa (`w-[170px]`) ao lado do
-  logo em `text-6xl` estourava a largura da tela no celular e causava rolagem horizontal. O card
-  do carrossel ocupa 85% da largura da tela no celular (`w-[85%] sm:w-64`), com a ponta do
-  próximo card aparecendo, e a capa preenche a largura do card (`object-cover`) em vez do
-  quadradinho central do desktop (`object-contain`).
+- **Redesenho editorial (2026-12), rompendo a fidelidade ao Futebolistas de 2022.** O layout
+  original (carrossel de cards, faixa preta de navegação, link "Ler Mais" sublinhado, corpo em
+  Markdown sem nenhum estilo) passava a impressão de um site datado. Trocamos por: paleta
+  off-white/verde-gramado (`--color-paper`, `--color-ink`, `--color-muted`, `--color-rule`,
+  `--color-accent` em `globals.css`), tipografia via `next/font/google` sem CDN (Newsreader
+  serifada para títulos e corpo, Inter para interface — saem Poppins e Bebas Neue), cabeçalho
+  fixo com navegação simples (Matérias/História, `aria-current` na página atual) no lugar da
+  faixa preta, home com uma matéria em destaque mais grade (sem carrossel, sem "Ler Mais": o
+  cartão inteiro é o link) e a matéria em coluna única de leitura (`max-w-[68ch]`), sem a caixa
+  cinza com sombra.
+- **`.article-body` escrito à mão** em `@layer components` de `globals.css` (~60 linhas) em vez
+  do plugin `@tailwindcss/typography`, para não adicionar dependência nova; o preview do painel
+  (`article-form.tsx`) herda o mesmo estilo de graça, por reusar a classe.
+- **Mobile-first nos componentes públicos**, preservado no redesenho: sem rolagem horizontal no
+  celular (testado em `tests/e2e/responsive.spec.ts`), capas em `object-cover` preenchendo a
+  largura do card.
 - **Tema claro forçado** (`colorScheme: "only light"` no `viewport` do layout raiz, mais
   `color-scheme: only light` em `globals.css`), contra o escurecimento automático que o
   navegador do celular aplica por cima da paleta clara do site. O Samsung Internet com
