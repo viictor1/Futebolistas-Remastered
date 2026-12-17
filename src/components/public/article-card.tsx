@@ -16,13 +16,18 @@ export function ArticleCard({ article }: { article: ArticleCardData }) {
   return (
     <article
       data-slide
-      className="flex w-64 flex-none snap-start flex-col bg-white shadow-[0_5px_10px_rgba(0,0,0,0.1)] transition-transform hover:scale-105"
+      className="flex w-[85%] flex-none snap-start flex-col bg-white shadow-[0_5px_10px_rgba(0,0,0,0.1)] transition-transform sm:w-64 sm:hover:scale-105"
     >
       <div className="h-2 w-full bg-neutral-200" />
-      <div className="flex flex-col items-center gap-3 p-5">
+      <div className="flex flex-col items-center gap-3 p-4 sm:p-5">
         {article.coverUrl && (
           // eslint-disable-next-line @next/next/no-img-element -- next/image usa style inline, bloqueado pela CSP
-          <img src={article.coverUrl} alt="" loading="lazy" className="h-40 w-full object-contain" />
+          <img
+            src={article.coverUrl}
+            alt=""
+            loading="lazy"
+            className="aspect-[4/3] w-full object-cover sm:aspect-auto sm:h-40 sm:object-contain"
+          />
         )}
         <p className="text-xs uppercase tracking-wide text-site-text">
           <time dateTime={article.publishedAt.toISOString()}>{formatPublicDate(article.publishedAt)}</time>
