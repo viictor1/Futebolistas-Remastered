@@ -1,15 +1,16 @@
-import { Bebas_Neue, Poppins } from "next/font/google";
+import { Inter, Newsreader } from "next/font/google";
 
-export const poppins = Poppins({
+export const newsreader = Newsreader({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-poppins",
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-newsreader",
   display: "swap",
 });
 
-export const bebasNeue = Bebas_Neue({
+export const inter = Inter({
   subsets: ["latin"],
-  weight: "400",
-  variable: "--font-bebas-neue",
+  weight: ["400", "500", "600"],
+  variable: "--font-inter",
   display: "swap",
 });
